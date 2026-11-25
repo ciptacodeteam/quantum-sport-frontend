@@ -12,6 +12,7 @@ type PaymentMeta = {
   snap_token?: string;
   redirect_url?: string;
   channel_code?: string;
+  midtrans_profile?: 'a' | 'b' | string;
   actions?: PaymentAction[];
   channel_properties?: Record<string, string | undefined>;
 };
@@ -73,9 +74,12 @@ export function getInvoicePayment(invoice: PaymentInvoice) {
   const paymentUrl =
     redirectCandidate && /^https?:\/\//i.test(redirectCandidate) ? redirectCandidate : undefined;
   const billerCode = props?.biller_code || instructions?.billerCode;
+  const midtransProfile =
+    meta.midtrans_profile === 'b' ? ('b' as const) : meta.midtrans_profile === 'a' ? ('a' as const) : undefined;
   return {
     isSnap,
     snapToken,
+    midtransProfile,
     channel,
     isQRIS: channel === 'QRIS' || channel === 'QR' || instructions?.type === 'QRIS',
     isVA:

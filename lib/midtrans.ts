@@ -1,9 +1,11 @@
 import { api } from '@/lib/api';
+import { useBranchStore } from '@/stores/useBranchStore';
 
 type MidtransConfig = {
   clientKey: string;
   sandbox: boolean;
   checkoutMode?: 'snap' | 'core';
+  midtransProfile?: 'a' | 'b';
   snapJsUrl?: string;
 };
 
@@ -52,20 +54,56 @@ declare global {
   }
 }
 
-let configPromise: Promise<MidtransConfig> | null = null;
+type ConfigOpts = { kind?: 'court' | 'value_pack'; profile?: 'a' | 'b' };
 
-export function getMidtransConfig() {
-  configPromise ??= api.get('/midtrans/client-config').then((res) => res.data.data as MidtransConfig);
-  return configPromise;
+const configByKey = new Map<string, Promise<MidtransConfig>>();
+
+function configCacheKey(opts?: ConfigOpts) {
+  if (opts?.profile === 'a' || opts?.profile === 'b') return `profile:${opts.profile}`;
+  if (opts?.kind === 'value_pack') return 'value_pack';
+  const branchId = useBranchStore.getState().branch?.id ?? 'default';
+  return `court:${branchId}`;
 }
 
-export async function loadMidtransScript() {
-  const config = await getMidtransConfig();
+export function getMidtransConfig(opts?: ConfigOpts) {
+  const key = configCacheKey(opts);
+  let promise = configByKey.get(key);
+  if (!promise) {
+    const params = new URLSearchParams();
+    if (opts?.profile === 'a' || opts?.profile === 'b') params.set('profile', opts.profile);
+    else if (opts?.kind === 'value_pack') params.set('kind', 'value_pack');
+    const qs = params.toString();
+    const path = qs ? `/midtrans/client-config?${qs}` : '/midtrans/client-config';
+    promise = api.get(path).then((res) => res.data.data as MidtransConfig);
+    configByKey.set(key, promise);
+  }
+  return promise;
+}
+
+function removeSnapScript() {
+  const script = document.getElementById('midtrans-snap-script');
+  script?.remove();
+  // Snap attaches to window; drop so next load binds the new client key.
+  delete window.snap;
+}
+
+function remove3dsScript() {
+  const script = document.getElementById('midtrans-script');
+  script?.remove();
+  delete window.MidtransNew3ds;
+}
+
+export async function loadMidtransScript(opts?: ConfigOpts) {
+  const config = await getMidtransConfig(opts);
   if (!config?.clientKey) throw new Error('Payment config unavailable');
   const environment = config.sandbox ? 'sandbox' : 'production';
   let script = document.getElementById('midtrans-script') as HTMLScriptElement | null;
   if (!script) {
     script = document.querySelector('script[src*="midtrans-new-3ds"]');
+  }
+  if (script && script.getAttribute('data-client-key') !== config.clientKey) {
+    remove3dsScript();
+    script = null;
   }
   if (!script) {
     script = document.createElement('script');
@@ -86,8 +124,8 @@ export async function loadMidtransScript() {
   return config;
 }
 
-export async function loadSnapScript() {
-  const config = await getMidtransConfig();
+export async function loadSnapScript(opts?: ConfigOpts) {
+  const config = await getMidtransConfig(opts);
   if (!config?.clientKey) throw new Error('Payment config unavailable');
   const snapJsUrl =
     config.snapJsUrl ||
@@ -98,6 +136,10 @@ export async function loadSnapScript() {
   let script = document.getElementById('midtrans-snap-script') as HTMLScriptElement | null;
   if (!script) {
     script = document.querySelector(`script[src="${snapJsUrl}"]`);
+  }
+  if (script && script.getAttribute('data-client-key') !== config.clientKey) {
+    removeSnapScript();
+    script = null;
   }
   if (!script) {
     script = document.createElement('script');
@@ -117,8 +159,12 @@ export async function loadSnapScript() {
   return config;
 }
 
-export async function payWithSnap(token: string, callbacks: SnapPayCallbacks = {}) {
-  await loadSnapScript();
+export async function payWithSnap(
+  token: string,
+  callbacks: SnapPayCallbacks = {},
+  opts?: ConfigOpts
+) {
+  await loadSnapScript(opts);
   if (!window.snap?.pay) throw new Error('Snap payment is not ready');
   window.snap.pay(token, callbacks);
 }

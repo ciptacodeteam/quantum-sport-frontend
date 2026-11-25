@@ -48,7 +48,7 @@ export default function MembershipCheckoutPage() {
   const useSnapCheckout = checkoutMode === 'snap';
 
   useEffect(() => {
-    void getMidtransConfig()
+    void getMidtransConfig({ kind: 'value_pack' })
       .then((config) => {
         if (config.checkoutMode === 'core' || config.checkoutMode === 'snap') {
           setCheckoutMode(config.checkoutMode);
@@ -152,12 +152,16 @@ export default function MembershipCheckoutPage() {
         if (snapToken) {
           cardPayTab.current?.close();
           cardPayTab.current = null;
-          void payWithSnap(snapToken, {
-            onSuccess: () => goToInvoice(invoiceNumber),
-            onPending: () => goToInvoice(invoiceNumber),
-            onError: () => goToInvoice(invoiceNumber),
-            onClose: () => goToInvoice(invoiceNumber)
-          }).catch((err: Error) => {
+          void payWithSnap(
+            snapToken,
+            {
+              onSuccess: () => goToInvoice(invoiceNumber),
+              onPending: () => goToInvoice(invoiceNumber),
+              onError: () => goToInvoice(invoiceNumber),
+              onClose: () => goToInvoice(invoiceNumber)
+            },
+            { kind: 'value_pack' }
+          ).catch((err: Error) => {
             toast.error(err.message || 'Gagal membuka pembayaran Snap');
             goToInvoice(invoiceNumber);
           });

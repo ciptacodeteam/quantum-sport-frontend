@@ -50,12 +50,16 @@ export default function PaymentActionCard({
       onRefresh?.();
     };
     try {
-      await payWithSnap(info.snapToken, {
-        onSuccess: refresh,
-        onPending: refresh,
-        onError: refresh,
-        onClose: refresh
-      });
+      await payWithSnap(
+        info.snapToken,
+        {
+          onSuccess: refresh,
+          onPending: refresh,
+          onError: refresh,
+          onClose: refresh
+        },
+        info.midtransProfile ? { profile: info.midtransProfile } : undefined
+      );
     } catch {
       snapBusy.current = false;
       setOpeningSnap(false);
