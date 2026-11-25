@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { adminCreateMembershipMutationOptions } from '@/mutations/admin/membership';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,6 +36,7 @@ const formSchema = z.object({
   duration: z.number().min(1, { message: 'Durasi minimal 1 hari' }),
   sequence: z.number().min(1, { message: 'Urutan minimal 1' }),
   isActive: z.boolean().optional(),
+  isPublic: z.boolean(),
   benefits: z.array(z.object({ value: z.string() }))
 });
 
@@ -55,6 +57,7 @@ const CreateMembershipForm = () => {
       duration: 30,
       sequence: 1,
       isActive: true,
+      isPublic: true,
       benefits: [{ value: '' }]
     }
   });
@@ -167,6 +170,31 @@ const CreateMembershipForm = () => {
                   <FieldError>{form.formState.errors.type?.message}</FieldError>
                 </Field>
               </div>
+              <Field>
+                <Controller
+                  control={form.control}
+                  name="isPublic"
+                  render={({ field }) => (
+                    <div className="bg-muted/20 flex items-center justify-between gap-4 rounded-lg border p-4">
+                      <div className="space-y-1">
+                        <FieldLabel htmlFor="isPublic">Value Pack Publik</FieldLabel>
+                        <p id="isPublic-description" className="text-muted-foreground text-xs">
+                          {field.value
+                            ? 'Tampil di katalog dan dapat dibeli langsung oleh pelanggan.'
+                            : 'Tidak tampil di katalog. Hanya dapat dipesan melalui admin.'}
+                        </p>
+                      </div>
+                      <Switch
+                        id="isPublic"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        aria-describedby="isPublic-description"
+                      />
+                    </div>
+                  )}
+                />
+                <FieldError>{form.formState.errors.isPublic?.message}</FieldError>
+              </Field>
             </FieldGroup>
           </section>
           <section

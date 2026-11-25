@@ -211,6 +211,7 @@ export type Staff = {
 };
 
 export type Membership = {
+  isPublic: boolean;
   id: string;
   name: string;
   description: string | null;

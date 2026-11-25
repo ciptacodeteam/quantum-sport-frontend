@@ -107,6 +107,12 @@ const MembershipTable = () => {
           width: 100
         }
       }),
+      colHelper.accessor('isPublic', {
+        header: 'Visibilitas',
+        cell: ({ getValue }) => (
+          <Badge variant="outline">{getValue() ? 'Publik' : 'Hanya Admin'}</Badge>
+        )
+      }),
       colHelper.accessor('isActive', {
         header: 'Status',
         cell: (info) => (

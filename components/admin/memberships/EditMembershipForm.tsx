@@ -38,6 +38,7 @@ const formSchema = z.object({
   duration: z.number().min(1, { message: 'Durasi minimal 1 hari' }),
   sequence: z.number().min(1, { message: 'Urutan minimal 1' }),
   isActive: z.boolean().optional(),
+  isPublic: z.boolean(),
   benefits: z.array(z.object({ value: z.string() }))
 });
 
@@ -64,6 +65,7 @@ const EditMembershipForm = ({ membershipId }: Props) => {
       duration: data?.duration || 30,
       sequence: data?.sequence || 1,
       isActive: data?.isActive,
+      isPublic: data?.isPublic ?? true,
       benefits: data?.benefits
         ? data.benefits.map((b) => ({
             value: b.benefit
@@ -201,7 +203,7 @@ const EditMembershipForm = ({ membershipId }: Props) => {
                           {value ? 'Value Pack Aktif' : 'Value Pack Nonaktif'}
                         </label>
                         <p className="text-muted-foreground text-xs">
-                          Atur ketersediaan paket untuk pembelian pelanggan.
+                          Atur ketersediaan paket untuk pembelian baru.
                         </p>
                       </div>
                       <Switch
@@ -214,6 +216,31 @@ const EditMembershipForm = ({ membershipId }: Props) => {
                   )}
                 />
                 <FieldError>{form.formState.errors.isActive?.message}</FieldError>
+              </Field>
+              <Field>
+                <Controller
+                  control={form.control}
+                  name="isPublic"
+                  render={({ field }) => (
+                    <div className="bg-muted/20 flex items-center justify-between gap-4 rounded-lg border p-4">
+                      <div className="space-y-1">
+                        <FieldLabel htmlFor="isPublic">Value Pack Publik</FieldLabel>
+                        <p id="isPublic-description" className="text-muted-foreground text-xs">
+                          {field.value
+                            ? 'Tampil di katalog dan dapat dibeli langsung oleh pelanggan.'
+                            : 'Tidak tampil di katalog. Hanya dapat dipesan melalui admin.'}
+                        </p>
+                      </div>
+                      <Switch
+                        id="isPublic"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        aria-describedby="isPublic-description"
+                      />
+                    </div>
+                  )}
+                />
+                <FieldError>{form.formState.errors.isPublic?.message}</FieldError>
               </Field>
             </FieldGroup>
           </section>
