@@ -22,6 +22,7 @@ import {
   ManagedDialog
 } from '@/components/ui/dialog';
 import { formatCurrency } from '@/lib/utils';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { adminMembershipTransactionsQueryOptions } from '@/queries/admin/membershipTransaction';
 import type { MembershipUser } from '@/types/model';
 import {
@@ -325,7 +326,9 @@ const MembershipTransactionTable = ({ debtsOnly = false }: { debtsOnly?: boolean
   if (query.isError)
     return (
       <div role="alert" className="space-y-3 rounded-xl border p-8 text-center">
-        <p className="text-muted-foreground text-sm">Data Value Pack belum dapat dimuat.</p>
+        <p className="text-muted-foreground text-sm">
+          {getApiErrorMessage(query.error, 'Data Value Pack belum dapat dimuat.')}
+        </p>
         <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
           Coba lagi
         </Button>

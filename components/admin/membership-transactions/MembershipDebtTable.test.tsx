@@ -5,6 +5,7 @@ import { DialogProvider } from '@/components/ui/dialog';
 const mocks = vi.hoisted(() => ({
   role: 'ADMIN',
   query: vi.fn(),
+  error: null as { code: number; msg: string } | null,
   export: vi.fn(),
   row: {
     id: 'debt',
@@ -27,7 +28,7 @@ vi.mock('@/hooks/useRoleAccess', () => ({
 vi.mock('@tanstack/react-query', () => ({
   useQuery: (options: any) => {
     mocks.query(options);
-    return { data: [mocks.row], isPending: false };
+    return { data: [mocks.row], isPending: false, isError: !!mocks.error, error: mocks.error };
   }
 }));
 vi.mock('@/queries/admin/membershipTransaction', () => ({
@@ -55,12 +56,22 @@ import MembershipTransactionTable from './MembershipTransactionTable';
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.role = 'ADMIN';
+  mocks.error = null;
   mocks.row.invoice.status = 'PAID';
   mocks.row.canCancel = false;
 });
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+});
+it('shows the API reason when historical purchase terms prevent loading', () => {
+  mocks.error = {
+    code: 400,
+    msg: 'Ketentuan pembelian Value Pack lama belum terverifikasi. Hubungi admin untuk memeriksa data pembelian.'
+  };
+  render(<MembershipTransactionTable />, { wrapper: DialogProvider });
+  expect(screen.getByRole('alert')).toHaveTextContent(mocks.error.msg);
+  expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeInTheDocument();
 });
 it('uses the shared negative balance report with a debt summary and no mutation actions', () => {
   render(<MembershipTransactionTable debtsOnly />, { wrapper: DialogProvider });
