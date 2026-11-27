@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="#f2e8d6" stroke-linecap="round" stroke-linejoin="round"><circle cx="43" cy="25" r="10" stroke-width="3"/><path d="M32 24h24l-5-7H33m-9 51 5-19a9 9 0 0 1 9-7h10a9 9 0 0 1 9 7l4 12M34 49l-5 15 13 7m10-22 4 16-12 5M35 69l-3 15m17-13 3 13M32 84h-6m26 0h6" stroke-width="3"/><circle cx="73" cy="64" r="10" fill="#f2e8d6" stroke="none"/><path d="M68 56c6 4 8 10 5 17m5-16c-5 4-6 9-3 16" stroke="#000" stroke-width="1.2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#ad422b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M25 29v-3a17 17 0 0 1 34 0v3M22 29h45M29 36a14 14 0 0 0 28 0M50 84H17V72a24 24 0 0 1 31-23M31 63v21"/>
+  <defs>
+    <mask id="ballboy-ball-seam" stroke="none">
+      <circle cx="67" cy="67" r="20" fill="white"/>
+      <path d="M69 46c-3 9-14 10-14 19 0 9 7 15 15 13 8-2 10-11 18-15" stroke="black" stroke-width="2.5"/>
+    </mask>
+  </defs>
+  <circle cx="67" cy="67" r="20" fill="#ad422b" stroke="none" mask="url(#ballboy-ball-seam)"/>
+</svg>

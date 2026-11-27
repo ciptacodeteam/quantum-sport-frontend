@@ -22,7 +22,7 @@ export default function MenuSection() {
               href={menu.href}
               className="group flex min-h-28 flex-col items-center justify-center gap-2.5 rounded-2xl text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad422b]"
             >
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-black transition-transform duration-200 group-hover:-translate-y-1 group-active:scale-95 motion-reduce:transform-none min-[375px]:size-[60px] sm:size-[72px] sm:rounded-[20px]">
+              <span className="flex size-14 items-center justify-center transition-transform duration-200 group-hover:-translate-y-1 group-active:scale-95 motion-reduce:transform-none min-[375px]:size-[60px] sm:size-[72px]">
                 <Image
                   src={menu.image}
                   alt=""

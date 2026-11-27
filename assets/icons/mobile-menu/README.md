@@ -4,11 +4,12 @@
 
 The home menu uses `padel-2d.svg`, `tennis-2d.svg`, `value-pack-2d.svg`, and
 `ballboy-2d.svg` (the Add-ons shortcut for standalone customer ballboy orders).
-These flat detailed icons use ivory `#f2e8d6`, natural racket proportions,
-perforations, fine tennis strings, wrapped grips, and seamed balls. Value Pack
-uses notched tickets with perforations, a racket stamp, and barcode detail.
-There are no gradients or shadows. Each icon is centered inside its black tile
-using flex alignment.
+These flat SVG icons use brand terracotta `#ad422b` on a transparent background,
+without tiles, gradients, or shadows. Padel uses a circular silhouette with a
+perforated racket cutout, Tennis a solid ball with a transparent curved seam,
+and Value Pack a scalloped discount badge. Ballboy uses a capped attendant
+and a matching seamed ball. All cutouts remain transparent on any page background.
+The menu centers the icons in equal-sized containers without a background fill.
 
 ## Previous icons (v5)
 
