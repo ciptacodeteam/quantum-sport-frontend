@@ -66,7 +66,10 @@ export function adminInHousePricing(
               : coachHourlyPrice - courtShare
           : 0;
       totals.extras +=
-        Math.max(0, choice.participants - 1) * (terms?.extraParticipantHourlyPrice ?? 100000);
+        Math.max(0, choice.participants - 1) *
+        (managementRate?.extraParticipantHourlyPrice ??
+          terms.extraParticipantHourlyPrice ??
+          100000);
       return totals;
     },
     { coverage: 0, singleTotal: 0, extras: 0 }

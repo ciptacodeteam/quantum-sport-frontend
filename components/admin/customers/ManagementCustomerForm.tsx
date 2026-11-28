@@ -33,13 +33,16 @@ export function ManagementCustomerForm({
   const [from, setFrom] = useState(customer?.managementValidFrom?.slice(0, 10) ?? '');
   const [courtPrice, setCourtPrice] = useState(String(customer?.managementCourtHourlyPrice ?? 0));
   const [coachPrice, setCoachPrice] = useState(String(customer?.managementCoachHourlyPrice ?? 0));
+  const [extraPrice, setExtraPrice] = useState(
+    String(customer?.managementExtraParticipantHourlyPrice ?? 0)
+  );
   const [courtRates, setCourtRates] = useState({
     managementPadelHappyHourlyPrice: String(customer?.managementPadelHappyHourlyPrice ?? 0),
     managementPadelPeakHourlyPrice: String(customer?.managementPadelPeakHourlyPrice ?? 0),
     managementTennisHappyHourlyPrice: String(customer?.managementTennisHappyHourlyPrice ?? 0),
     managementTennisPeakHourlyPrice: String(customer?.managementTennisPeakHourlyPrice ?? 0)
   });
-  const validPrices = [courtPrice, coachPrice, ...Object.values(courtRates)].every(
+  const validPrices = [courtPrice, coachPrice, extraPrice, ...Object.values(courtRates)].every(
     (value) =>
       /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) <= 2147483647
   );
@@ -50,6 +53,7 @@ export function ManagementCustomerForm({
             isManagement: enabled,
             managementCourtHourlyPrice: enabled ? Number(courtPrice) : 0,
             managementCoachHourlyPrice: enabled ? Number(coachPrice) : 0,
+            managementExtraParticipantHourlyPrice: enabled ? Number(extraPrice) : 0,
             ...Object.fromEntries(
               Object.entries(courtRates).map(([key, value]) => [key, enabled ? Number(value) : 0])
             ),
@@ -142,7 +146,8 @@ export function ManagementCustomerForm({
           <legend className="px-1 text-sm font-medium">Coaching In-house</legend>
           <p className="text-muted-foreground text-xs">
             Harga lapangan saat coaching dan harga coach berlaku untuk semua lapangan. Rp0 mengikuti
-            harga normal. Peserta tambahan tetap Rp100.000/orang/jam.
+            harga normal. Tarif peserta tambahan berlaku mulai orang kedua; Rp0 mengikuti tarif
+            normal.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2">
@@ -169,6 +174,19 @@ export function ManagementCustomerForm({
                 required
                 value={coachPrice}
                 onChange={(event) => setCoachPrice(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="management-extra-price">Peserta tambahan per orang/jam (Rp)</Label>
+              <Input
+                id="management-extra-price"
+                type="number"
+                min={0}
+                max={2147483647}
+                step={1}
+                required
+                value={extraPrice}
+                onChange={(event) => setExtraPrice(event.target.value)}
               />
             </div>
           </div>

@@ -27,6 +27,7 @@ export type UserProfile = {
   isManagement?: boolean;
   managementCourtHourlyPrice?: number;
   managementCoachHourlyPrice?: number;
+  managementExtraParticipantHourlyPrice?: number;
   managementPadelHappyHourlyPrice?: number;
   managementPadelPeakHourlyPrice?: number;
   managementTennisHappyHourlyPrice?: number;

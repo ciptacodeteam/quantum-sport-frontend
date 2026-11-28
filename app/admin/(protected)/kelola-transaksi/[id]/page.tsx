@@ -9,6 +9,7 @@ import { adminInvoiceQueryOptions } from '@/queries/admin/invoice';
 import { getCourtNameForSlot } from '@/lib/ballboy-utils';
 import { formatScheduleSlotTime } from '@/lib/admin-schedule-time';
 import { formatCurrency } from '@/lib/utils';
+import { parseBookingAdminNote } from '@/lib/booking-admin-note';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -311,6 +312,12 @@ export default function InvoiceDetailPage() {
               {bookingLabels[booking.status] ?? booking.status}
             </Badge>
           </header>
+          <section aria-label="Description pemesanan" className="space-y-2">
+            <h3 className="text-sm font-medium">Description</h3>
+            <p className="bg-muted/40 rounded-lg p-3 text-sm break-words whitespace-pre-wrap">
+              {parseBookingAdminNote(booking.adminNote ?? '').note || 'Belum ada description.'}
+            </p>
+          </section>
           <div className="bg-card overflow-hidden rounded-xl border">
             <ScheduleTable
               rows={[

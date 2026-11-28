@@ -5,6 +5,7 @@ export type ManagementCustomer = {
   isManagement?: boolean;
   managementCourtHourlyPrice?: number | null;
   managementCoachHourlyPrice?: number | null;
+  managementExtraParticipantHourlyPrice?: number | null;
   managementPadelHappyHourlyPrice?: number | null;
   managementPadelPeakHourlyPrice?: number | null;
   managementTennisHappyHourlyPrice?: number | null;
@@ -35,8 +36,12 @@ export function managementInHouseRate(
     (customer.managementCourtHourlyPrice ?? 0) > 0 ? customer.managementCourtHourlyPrice! : null;
   const coach =
     (customer.managementCoachHourlyPrice ?? 0) > 0 ? customer.managementCoachHourlyPrice! : null;
-  if (court === null && coach === null) return null;
-  return { court, coach };
+  const extraParticipantHourlyPrice =
+    (customer.managementExtraParticipantHourlyPrice ?? 0) > 0
+      ? customer.managementExtraParticipantHourlyPrice!
+      : null;
+  if (court === null && coach === null && extraParticipantHourlyPrice === null) return null;
+  return { court, coach, extraParticipantHourlyPrice };
 }
 /** Court-only/club bookings; in-house selections price their own court component. */
 export function managementCourtPricing(

@@ -411,7 +411,12 @@ function InHouseSession({
                 )}
                 <p className="text-muted-foreground text-xs">
                   Tarif coach dihitung per jam yang dipilih. Tambahan peserta mulai orang kedua:{' '}
-                  {formatCurrency(wallet?.extraParticipantHourlyPrice ?? 100000)}/orang/jam.
+                  {formatCurrency(
+                    managementRate?.extraParticipantHourlyPrice ??
+                      wallet?.extraParticipantHourlyPrice ??
+                      100000
+                  )}
+                  /orang/jam.
                 </p>
               </>
             )}

@@ -54,6 +54,38 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it('shows the booking description with line breaks in transaction details', () => {
+  mocks.invoice.booking.adminNote = 'Latihan bersama tim\nPeserta 4 orang';
+  render(<InvoiceDetailPage />);
+  const description = screen.getByRole('region', { name: 'Description pemesanan' });
+  expect(within(description).getByRole('heading', { name: 'Description' })).toBeInTheDocument();
+  expect(description.querySelector('p')?.textContent).toBe('Latihan bersama tim\nPeserta 4 orang');
+  expect(description.querySelector('p')).toHaveClass('whitespace-pre-wrap');
+});
+
+it.each([undefined, null, '', '   '])('handles an empty booking description: %s', (note) => {
+  mocks.invoice.booking.adminNote = note;
+  render(<InvoiceDetailPage />);
+  expect(screen.getByRole('region', { name: 'Description pemesanan' })).toHaveTextContent(
+    'Belum ada description.'
+  );
+});
+
+it('keeps reschedule audit data out of the description', () => {
+  const audit = {
+    at: '2026-11-01T08:00:00Z',
+    actorId: 'admin',
+    from: { court: 'Court 1', startAt: '2026-11-01T14:00:00Z', endAt: '2026-11-01T15:00:00Z' },
+    to: { court: 'Court 2', startAt: '2026-11-01T14:00:00Z', endAt: '2026-11-01T15:00:00Z' }
+  };
+  mocks.invoice.booking.adminNote = `Latihan bersama tim\n[COURT_CHANGE] ${JSON.stringify(audit)}`;
+  render(<InvoiceDetailPage />);
+  const description = screen.getByRole('region', { name: 'Description pemesanan' });
+  expect(description).toHaveTextContent('Latihan bersama tim');
+  expect(description).not.toHaveTextContent('COURT_CHANGE');
+  expect(description).not.toHaveTextContent('actorId');
+});
+
 it.each([
   ['2026-11-01T14:00:00.000Z', '2026-11-01T15:00:00.000Z'],
   ['2026-11-01 14:00:00', '2026-11-01 15:00:00']

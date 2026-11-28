@@ -33,7 +33,11 @@ it.each([
       courtPrices: { slot: price },
       coverage: 300000 - price
     });
-    expect(managementInHouseRate(customer, session.date)).toEqual({ court: 50000, coach: 500000 });
+    expect(managementInHouseRate(customer, session.date)).toEqual({
+      court: 50000,
+      coach: 500000,
+      extraParticipantHourlyPrice: null
+    });
   }
 );
 it.each([

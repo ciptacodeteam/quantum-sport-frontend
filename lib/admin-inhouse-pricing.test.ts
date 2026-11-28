@@ -21,6 +21,25 @@ const direct = (participants = 1): Extract<InHouseChoice, { planId: string }>[] 
     coachSlotId: `coach-${court.slotId}`,
     participants
   }));
+it('applies the account extra-participant price per coached hour and preserves prepaid terms', () => {
+  const sessions = courts.map((court) => ({ ...court, date: '2026-11-28' }));
+  const customer = { isManagement: true, managementExtraParticipantHourlyPrice: 50000 };
+  expect(adminInHousePricing(sessions, direct(3), [plan], [], [], customer).extras).toBe(200000);
+  const prepaid = direct(3).map(({ planId: _, ...choice }) => ({ ...choice, walletId: 'wallet' }));
+  expect(adminInHousePricing(sessions, prepaid, [], [wallet], [], customer).extras).toBe(400000);
+  expect(
+    adminInHousePricing(sessions, direct(3), [plan], [], [], {
+      ...customer,
+      isManagement: false
+    }).extras
+  ).toBe(400000);
+  expect(
+    adminInHousePricing(sessions, direct(3), [plan], [], [], {
+      ...customer,
+      managementExtraParticipantHourlyPrice: 0
+    }).extras
+  ).toBe(400000);
+});
 it.each([1, 3])(
   'multiplies the single-hour tariff and extra participants by two hours for %s participants',
   (participants) => {

@@ -80,6 +80,7 @@ it('lets an admin revoke Management without editing normal customer identity', a
       isManagement: false,
       managementCourtHourlyPrice: 0,
       managementCoachHourlyPrice: 0,
+      managementExtraParticipantHourlyPrice: 0,
       managementPadelHappyHourlyPrice: 0,
       managementPadelPeakHourlyPrice: 0,
       managementTennisHappyHourlyPrice: 0,
@@ -98,6 +99,10 @@ it('loads and saves account prices, including zero as normal pricing', async () 
     managementCoachHourlyPrice: 50000
   } as Customer);
   expect(screen.getByLabelText('Lapangan coaching per jam (Rp)')).toHaveValue(100000);
+  expect(screen.getByLabelText('Peserta tambahan per orang/jam (Rp)')).toHaveValue(0);
+  fireEvent.change(screen.getByLabelText('Peserta tambahan per orang/jam (Rp)'), {
+    target: { value: '50000' }
+  });
   fireEvent.change(screen.getByLabelText('Coach In-house per jam (Rp)'), {
     target: { value: '0' }
   });
@@ -108,7 +113,8 @@ it('loads and saves account prices, including zero as normal pricing', async () 
       expect.objectContaining({
         isManagement: true,
         managementCourtHourlyPrice: 100000,
-        managementCoachHourlyPrice: 0
+        managementCoachHourlyPrice: 0,
+        managementExtraParticipantHourlyPrice: 50000
       })
     )
   );

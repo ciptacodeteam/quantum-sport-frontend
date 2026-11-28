@@ -52,6 +52,7 @@ export type CustomerSearchResult = {
   isManagement?: boolean;
   managementCourtHourlyPrice?: number;
   managementCoachHourlyPrice?: number;
+  managementExtraParticipantHourlyPrice?: number;
   managementPadelHappyHourlyPrice?: number;
   managementPadelPeakHourlyPrice?: number;
   managementTennisHappyHourlyPrice?: number;
