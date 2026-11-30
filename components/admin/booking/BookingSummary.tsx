@@ -34,6 +34,8 @@ import {
   adminCustomerSearchQueryOptions,
   type CustomerSearchResult
 } from '@/queries/admin/customer';
+import MembershipPackageChoice from '@/components/booking/MembershipPackageChoice';
+import { useBookingStore } from '@/stores/useBookingStore';
 import { useMembershipDiscount } from '@/hooks/useMembershipDiscount';
 import { useTariffPeriods } from '@/hooks/useTariffPeriods';
 import { calculateAdminCoachingDiscount } from '@/lib/admin-coaching-discount';
@@ -111,6 +113,7 @@ export interface BookingSummaryProps {
 
   /** Membership discount details (optional - will be calculated if not provided) */
   membershipDiscountDetails?: {
+    memberships?: import('@/hooks/useMembershipDiscount').ActiveMembership[];
     deferredUsage?: boolean;
     canUseMembership: boolean;
     slotsToDeduct: number;
@@ -353,15 +356,20 @@ export default function BookingSummary({
       .values()
   );
 
-  // Calculate membership discount (always call hook, but use provided data if available)
+  // Keep the full wallet list available alongside customer search results.
   const { rules: tariffRules } = useTariffPeriods(true);
+  const selectedMembershipUserId = useBookingStore((state) => state.selectedMembershipUserId);
+  const setSelectedMembershipUserId = useBookingStore((state) => state.setSelectedMembershipUserId);
   const calculatedMembershipDiscount = useMembershipDiscount(
     selectedCustomerId || null,
     bookingItems,
     currentCustomer ? { activeMembership: currentCustomer.activeMembership } : null,
     false,
     undefined,
-    useMembership
+    useMembership,
+    undefined,
+    false,
+    selectedMembershipUserId
   );
 
   // Use provided membership discount details if available, otherwise use calculated
@@ -623,6 +631,14 @@ export default function BookingSummary({
 
           {bookingControls}
 
+          {showMembershipInfo && selectedCustomerId && (
+            <MembershipPackageChoice
+              memberships={membershipDiscount.memberships}
+              activeMembership={membershipDiscount.activeMembership}
+              onChange={setSelectedMembershipUserId}
+              recurring={membershipDiscount.deferredUsage}
+            />
+          )}
           {/* Show membership information if available */}
           {showMembershipInfo && selectedCustomerId && membershipDiscount.activeMembership && (
             <div className="bg-primary/5 border-primary/20 mt-2 rounded-lg border p-3">

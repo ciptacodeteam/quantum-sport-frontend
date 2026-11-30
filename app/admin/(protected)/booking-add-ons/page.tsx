@@ -217,7 +217,8 @@ export default function BookingAddOns() {
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerSearchResult | null>(null);
 
   // Calculate membership discount for court bookings
-  // Pass membership data from selected customer to avoid separate API call
+  // Customer search supplies a fallback while the full wallet list loads.
+  const selectedMembershipUserId = useBookingStore((state) => state.selectedMembershipUserId);
   const membershipDiscount = useMembershipDiscount(
     selectedCustomerId || null,
     bookingItems,
@@ -226,7 +227,8 @@ export default function BookingAddOns() {
     courtSport,
     recurringBooking ? true : useMembership,
     undefined,
-    !!recurringBooking
+    !!recurringBooking,
+    selectedMembershipUserId
   );
 
   // Update store with membership discount
@@ -439,6 +441,9 @@ export default function BookingAddOns() {
       adminNote: bookingAdminNote || undefined,
       ...(amountDue > 0 ? { paymentMethodId: selectedPaymentMethod!.id } : {}),
       useMembership: recurringBooking ? true : useMembership,
+      ...(!recurringBooking && useMembership && membershipDiscount.activeMembership
+        ? { membershipUserId: membershipDiscount.activeMembership.id }
+        : {}),
       ...(recurringBooking ? { recurringBooking } : {}),
       ...(inHouseSelections.length
         ? {

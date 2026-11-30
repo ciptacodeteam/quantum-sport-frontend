@@ -20,6 +20,7 @@ import {
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import SavedCardSelector from '@/components/forms/payment/SavedCardSelector';
 import CreditCardForm, { type CreditCardFormData } from '@/components/forms/payment/CreditCardForm';
+import MembershipPackageMultiChoice from '@/components/booking/MembershipPackageMultiChoice';
 import { useMembershipDiscount } from '@/hooks/useMembershipDiscount';
 import { cheaperRegularRate } from '@/lib/membership-rate';
 import { getCardToken, getMidtransConfig, payWithSnap } from '@/lib/midtrans';
@@ -141,6 +142,7 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
   const isAuthenticated = !!user?.id;
   const openAuthModal = useAuthModalStore((state) => state.open);
   const setRedirectPath = useAuthRedirectStore((state) => state.setRedirectPath);
+  const [selectedMembershipUserIds, setSelectedMembershipUserIds] = useState<string[]>([]);
   const [membershipSelection, setMembershipSelection] = useState<string[] | null>(null);
   const courtSport = useMemo(
     () => bookingItems.find((item) => item.sport)?.sport ?? 'PADEL',
@@ -160,9 +162,13 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
     true, // isUser = true, so it fetches membership for current logged-in user
     courtSport,
     true,
-    membershipSelection
+    membershipSelection,
+    false,
+    selectedMembershipUserIds
   );
   const membershipSlotIds = membershipDiscount.membershipSlotIds ?? [];
+  const chosenPackageIds =
+    membershipDiscount.selectedMembershipUserIds ?? selectedMembershipUserIds;
   const allMembershipSlotsSelected =
     membershipSlotIds.length > 0 &&
     bookingItems.every(
@@ -639,8 +645,10 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
         : {}),
       useMembership: membershipSlotIds.length > 0,
       membershipCourtSlotIds: membershipSlotIds,
-      ...(membershipSlotIds.length > 0 && membershipDiscount.activeMembership
-        ? { membershipUserId: membershipDiscount.activeMembership.id }
+      ...(membershipSlotIds.length > 0
+        ? chosenPackageIds.length > 1
+          ? { membershipUserIds: chosenPackageIds }
+          : { membershipUserId: chosenPackageIds[0] }
         : {})
     };
 
@@ -892,7 +900,9 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
                             membershipDiscount.remainingSessions > 0
                               ? cheaperRegularRate(
                                   slot,
-                                  membershipDiscount.activeMembership?.membership
+                                  chosenPackageIds.length === 1
+                                    ? membershipDiscount.activeMembership?.membership
+                                    : undefined
                                 )
                               : null;
                           const range = getSlotDisplayRange(slot.timeSlot);
@@ -1237,9 +1247,31 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
                 </div>
               )}
 
+              {isAuthenticated && bookingItems.length > 0 && (
+                <MembershipPackageMultiChoice
+                  memberships={membershipDiscount.memberships}
+                  selectedIds={chosenPackageIds}
+                  usage={
+                    membershipDiscount.membershipUsage ??
+                    (membershipDiscount.activeMembership
+                      ? [
+                          {
+                            membershipUserId: membershipDiscount.activeMembership.id,
+                            sessions: membershipDiscount.slotsToDeduct
+                          }
+                        ]
+                      : [])
+                  }
+                  onChange={(ids) => {
+                    setSelectedMembershipUserIds(ids);
+                    setMembershipSelection(null);
+                  }}
+                />
+              )}
               {/* Membership Information */}
               {isAuthenticated &&
                 bookingItems.length > 0 &&
+                chosenPackageIds.length <= 1 &&
                 membershipDiscount.activeMembership && (
                   <div className="rounded-none border border-black/15 bg-[#ad422b]/5 p-4">
                     <div className="mb-2 flex items-center justify-between">

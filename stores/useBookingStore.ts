@@ -122,6 +122,8 @@ export interface SelectedInventory {
 interface BookingState {
   selectedInHouse: InHouseChoice[];
   setSelectedInHouse: (selections: InHouseChoice[]) => void;
+  selectedMembershipUserId: string | null;
+  setSelectedMembershipUserId: (id: string | null) => void;
   useMembership: boolean;
   setUseMembership: (enabled: boolean) => void;
   recurringBooking: RecurringBookingRule | null;
@@ -183,6 +185,8 @@ interface BookingState {
 export const useBookingStore = create<BookingState>()(
   persist(
     (set, get) => ({
+      selectedMembershipUserId: null,
+      setSelectedMembershipUserId: (id) => set({ selectedMembershipUserId: id }),
       useMembership: true,
       setUseMembership: (enabled) =>
         set((state) =>
@@ -274,6 +278,7 @@ export const useBookingStore = create<BookingState>()(
             ? { selectedCustomerId: customerId }
             : {
                 selectedCustomerId: customerId,
+                selectedMembershipUserId: null,
                 selectedInHouse: [],
                 selectedCustomerName: null,
                 selectedCustomerPhone: null,
@@ -434,6 +439,7 @@ export const useBookingStore = create<BookingState>()(
 
       clearAll: () =>
         set({
+          selectedMembershipUserId: null,
           useMembership: true,
           recurringBooking: null,
           bookingItems: [],
@@ -472,6 +478,7 @@ export const useBookingStore = create<BookingState>()(
       name: 'booking-storage',
       storage: typeof window !== 'undefined' ? createJSONStorage(() => sessionStorage) : undefined,
       partialize: (state) => ({
+        selectedMembershipUserId: state.selectedMembershipUserId,
         useMembership: state.useMembership,
         recurringBooking: state.recurringBooking,
         bookingItems: state.bookingItems,

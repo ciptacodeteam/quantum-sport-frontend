@@ -64,3 +64,18 @@ it('removes prepaid selections when their court is removed or booking becomes re
   });
   expect(useBookingStore.getState().selectedInHouse).toEqual([]);
 });
+it('keeps the chosen package between admin steps and clears it when the customer changes or the cart is cleared', () => {
+  const store = useBookingStore.getState();
+  store.setSelectedCustomerId('budi');
+  store.setSelectedMembershipUserId('chosen-pack');
+  store.setSelectedCustomerId('budi');
+  expect(useBookingStore.getState().selectedMembershipUserId).toBe('chosen-pack');
+  expect(
+    JSON.parse(sessionStorage.getItem('booking-storage')!).state.selectedMembershipUserId
+  ).toBe('chosen-pack');
+  store.setSelectedCustomerId('elvi');
+  expect(useBookingStore.getState().selectedMembershipUserId).toBeNull();
+  store.setSelectedMembershipUserId('another-pack');
+  store.clearAll();
+  expect(useBookingStore.getState().selectedMembershipUserId).toBeNull();
+});

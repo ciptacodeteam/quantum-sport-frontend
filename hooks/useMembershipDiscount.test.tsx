@@ -183,3 +183,59 @@ it('rejects mixed court sports and membership records with an unspecified catego
   );
   expect(missing.result.current.activeMembership).toBeNull();
 });
+
+it('recalculates coverage using the package selected by the customer or cashier', () => {
+  const first = { ...member, id: 'old', remainingSessions: 1 };
+  const second = { ...member, id: 'new', remainingSessions: 10 };
+  mocks.user = { activeMembership: first, memberships: [first, second] };
+  const { result, rerender } = renderHook(
+    ({ selected }) =>
+      useMembershipDiscount(
+        'customer',
+        items,
+        undefined,
+        true,
+        'PADEL',
+        true,
+        undefined,
+        false,
+        selected
+      ),
+    { initialProps: { selected: 'old' } }
+  );
+  expect(result.current.activeMembership?.id).toBe('old');
+  rerender({ selected: 'new' });
+  expect(result.current.activeMembership?.id).toBe('new');
+  expect(result.current.remainingSessions).toBe(10);
+  expect(result.current.memberships).toHaveLength(2);
+  rerender({ selected: 'unavailable' });
+  expect(result.current.activeMembership).toBeNull();
+  expect(result.current.canUseMembership).toBe(false);
+});
+it('routine preview ignores a manual ordinary-booking choice and uses old quota first', () => {
+  const old = { ...member, id: 'old', remainingSessions: 1 };
+  const fresh = { ...member, id: 'new', remainingSessions: 10 };
+  mocks.admin = { activeMembership: old, memberships: [old, fresh] };
+  const { result } = renderHook(() =>
+    useMembershipDiscount('customer', items, null, false, 'PADEL', true, undefined, true, 'new')
+  );
+  expect(result.current.activeMembership?.id).toBe('old');
+  expect(result.current.deferredUsage).toBe(true);
+});
+it('combines all checked customer wallets but never applies that choice to an admin routine', () => {
+  const first = { ...member, id: 'old', remainingSessions: 1, endDate: '2035-01-01' };
+  const second = { ...first, id: 'new', remainingSessions: 2 };
+  mocks.user = { activeMembership: first, memberships: [first, second] };
+  const long = [{ ...items[0]!, timeSlot: '08:00 - 11:00', endTime: '11:00' }];
+  const { result } = renderHook(() =>
+    useMembershipDiscount('customer', long, null, true, 'PADEL', true, null, false, ['old', 'new'])
+  );
+  expect(result.current).toMatchObject({
+    discountedTotal: 0,
+    slotsToDeduct: 3,
+    membershipUsage: [
+      { membershipUserId: 'old', sessions: 1 },
+      { membershipUserId: 'new', sessions: 2 }
+    ]
+  });
+});

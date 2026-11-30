@@ -7,6 +7,7 @@ import CustomerCheckout from '@/components/checkout/CustomerCheckout';
 const mocks = vi.hoisted(() => ({
   methods: [] as any[],
   membership: false,
+  multi: false,
   mutate: vi.fn(),
   confirm: vi.fn().mockResolvedValue(true),
   user: { id: 'customer' },
@@ -47,6 +48,7 @@ vi.mock('@/components/checkout/CourtBallboyPicker', () => ({
 
 vi.mock('@/hooks/useMembershipDiscount', async () => {
   const { selectMembershipSlots } = await import('@/lib/membership-slot-selection');
+  const { selectMultipleMembershipSlots } = await import('@/lib/multiple-membership-slots');
   return {
     useMembershipDiscount: (
       _id: string,
@@ -55,7 +57,9 @@ vi.mock('@/hooks/useMembershipDiscount', async () => {
       _isUser: boolean,
       sport: any,
       _use: boolean,
-      requested: string[] | null
+      requested: string[] | null,
+      _deferred: boolean,
+      selectedIds: string[] | null
     ) => {
       const activeMembership = mocks.membership
         ? {
@@ -76,7 +80,32 @@ vi.mock('@/hooks/useMembershipDiscount', async () => {
             }
           }
         : null;
+      const memberships =
+        mocks.multi && activeMembership
+          ? [
+              { ...activeMembership, remainingSessions: 1 },
+              {
+                ...activeMembership,
+                id: 'second-wallet',
+                remainingSessions: 2,
+                membership: { ...activeMembership.membership, name: 'Second package' }
+              }
+            ]
+          : activeMembership
+            ? [activeMembership]
+            : [];
+      if (Array.isArray(selectedIds)) {
+        const packs = memberships.filter((pack) => selectedIds.includes(pack.id));
+        return {
+          activeMembership: packs[0] ?? null,
+          memberships,
+          selectedMembershipUserIds: packs.map((pack) => pack.id),
+          remainingSessions: packs.reduce((sum, pack) => sum + pack.remainingSessions, 0),
+          ...selectMultipleMembershipSlots(items, packs, requested, sport)
+        };
+      }
       return {
+        memberships,
         activeMembership,
         remainingSessions: activeMembership?.remainingSessions ?? 0,
         ...selectMembershipSlots(items, activeMembership, requested, sport)
@@ -119,6 +148,7 @@ afterEach(() => {
   cleanup();
   mocks.pending = false;
   mocks.membership = false;
+  mocks.multi = false;
   mocks.methods = [];
   mocks.mutate.mockClear();
   useBookingStore.getState().clearAll();
@@ -133,7 +163,7 @@ it('ignores a legacy equipment-only cart and hides add-on ordering', () => {
     price: 50000,
     timeSlot: 'default'
   });
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.getByText('Belum ada pesanan')).toBeInTheDocument();
   expect(screen.queryByText('Tennis Balls')).toBeNull();
   expect(screen.queryByText('Tambah Add-Ons')).toBeNull();
@@ -141,7 +171,7 @@ it('ignores a legacy equipment-only cart and hides add-on ordering', () => {
 
 it('shows payment loading after checkout even when the cart is cleared before navigation', () => {
   addMembershipCourt();
-  render(<CheckoutPage />);
+  renderCheckout();
   act(() => mocks.checkoutSuccess?.({ data: { invoiceNumber: 'INV-TEST' } }));
   expect(screen.getByText('Menyiapkan pesanan')).toBeInTheDocument();
   expect(screen.queryByText('Belum ada pesanan')).toBeNull();
@@ -149,10 +179,16 @@ it('shows payment loading after checkout even when the cart is cleared before na
 it('shows a processing indicator while the checkout request is pending', () => {
   mocks.pending = true;
   addMembershipCourt();
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.getByText('Mengonfirmasi pesanan')).toBeInTheDocument();
 });
 
+function renderCheckout() {
+  const view = render(<CheckoutPage />);
+  const choice = screen.queryByRole('checkbox', { name: 'Pakai paket All Hour' });
+  if (mocks.membership && choice) fireEvent.click(choice);
+  return view;
+}
 function addMembershipCourt() {
   mocks.membership = true;
   useBookingStore.getState().setBookingItems([
@@ -171,7 +207,7 @@ function addMembershipCourt() {
 }
 it('confirms membership-covered bookings without a selected payment method', async () => {
   addMembershipCourt();
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.queryByText('Pilih Metode Pembayaran')).toBeNull();
   expect(screen.queryByText('Kode Promo')).toBeNull();
   const button = screen.getAllByRole('button', { name: 'Konfirmasi booking' })[0];
@@ -193,7 +229,7 @@ it('ignores legacy add-ons when confirming a membership-covered court', async ()
     price: 20000,
     timeSlot: 'default'
   });
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.queryByText('Towel')).toBeNull();
   expect(screen.queryByText('Pilih Metode Pembayaran')).toBeNull();
   expect(screen.queryByText('Subtotal add-ons')).toBeNull();
@@ -207,7 +243,7 @@ it('ignores legacy add-ons when confirming a membership-covered court', async ()
 it('does not require a stored card for a zero-rupiah membership booking', async () => {
   addMembershipCourt();
   mocks.methods = [{ id: 'card', name: 'Kartu', channel: 'CARDS', fees: 5000, percentage: '2' }];
-  render(<CheckoutPage />);
+  renderCheckout();
   await waitFor(() =>
     expect(screen.getAllByRole('button', { name: 'Konfirmasi booking' })[0]).toBeEnabled()
   );
@@ -231,8 +267,8 @@ it('lets customers pay cash for one hour while using membership for the other ho
     }))
   );
   mocks.methods = [{ id: 'qris', name: 'QRIS', channel: 'QRIS', fees: 1000, percentage: '0' }];
-  render(<CheckoutPage />);
-  const toggles = screen.getAllByRole('checkbox');
+  renderCheckout();
+  const toggles = screen.getAllByRole('checkbox', { name: /Pakai membership untuk/ });
   expect(toggles).toHaveLength(3);
   toggles.forEach((toggle) => expect(toggle).toBeChecked());
   fireEvent.click(toggles[1]);
@@ -255,8 +291,8 @@ it('lets customers pay cash for one hour while using membership for the other ho
 it('selects all membership hours again using Pilih semua', async () => {
   addMembershipCourt();
   mocks.methods = [{ id: 'qris', name: 'QRIS', channel: 'QRIS', fees: 1000, percentage: '0' }];
-  render(<CheckoutPage />);
-  const toggle = screen.getByRole('checkbox');
+  renderCheckout();
+  const toggle = screen.getByRole('checkbox', { name: /Pakai membership untuk/ });
   fireEvent.click(toggle);
   expect(screen.queryAllByRole('button', { name: 'Konfirmasi booking' })).toHaveLength(0);
   fireEvent.click(screen.getByRole('button', { name: 'Pilih semua' }));
@@ -271,9 +307,9 @@ it('selects all membership hours again using Pilih semua', async () => {
 it('shows an unavailable membership choice without hiding cash booking', () => {
   addMembershipCourt();
   mocks.membership = false;
-  render(<CheckoutPage />);
-  expect(screen.getByRole('checkbox')).toBeDisabled();
-  expect(screen.getByText('Membership belum tersedia')).toBeInTheDocument();
+  renderCheckout();
+  expect(screen.getByRole('checkbox', { name: /Pakai membership untuk/ })).toBeDisabled();
+  expect(screen.getByText('Pilih paket untuk memakai kuota')).toBeInTheDocument();
 });
 
 it('clears all membership checks with Batalkan pilihan and can select them again', () => {
@@ -285,12 +321,16 @@ it('clears all membership checks with Batalkan pilihan and can select them again
       first,
       { ...first, slotId: 'second-slot', timeSlot: '09:00', endTime: '10:00' }
     ]);
-  render(<CheckoutPage />);
+  renderCheckout();
   fireEvent.click(screen.getByRole('button', { name: 'Batalkan pilihan' }));
-  screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox).not.toBeChecked());
+  screen
+    .getAllByRole('checkbox', { name: /Pakai membership untuk/ })
+    .forEach((checkbox) => expect(checkbox).not.toBeChecked());
   expect(screen.queryByText('Potongan Value Pack (2 jam)')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Pilih semua' }));
-  screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox).toBeChecked());
+  screen
+    .getAllByRole('checkbox', { name: /Pakai membership untuk/ })
+    .forEach((checkbox) => expect(checkbox).toBeChecked());
   expect(screen.getByText('Potongan Value Pack (2 jam)')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Batalkan pilihan' })).toBeEnabled();
 });
@@ -299,16 +339,16 @@ it('shows a lower regular rate comparison without changing the customer membersh
   addMembershipCourt();
   const first = useBookingStore.getState().bookingItems[0];
   useBookingStore.getState().setBookingItems([{ ...first, price: 50000 }]);
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.getByText('Harga reguler lebih rendah')).toBeInTheDocument();
   expect(screen.getByText('Rp50.000/jam')).toBeInTheDocument();
   expect(screen.getByText('Rp100.000/jam')).toBeInTheDocument();
-  expect(screen.getByRole('checkbox')).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: /Pakai membership untuk/ })).toBeChecked();
 });
 
 it('does not suggest a cheaper regular rate when membership is cheaper', () => {
   addMembershipCourt();
-  render(<CheckoutPage />);
+  renderCheckout();
   expect(screen.queryByText('Harga reguler lebih rendah')).toBeNull();
 });
 
@@ -394,7 +434,7 @@ it.each(['PADEL', 'TENNIS'] as const)(
     useBookingStore
       .getState()
       .setBookingItems(useBookingStore.getState().bookingItems.map((item) => ({ ...item, sport })));
-    render(<CheckoutPage />);
+    renderCheckout();
     const button = screen.getByRole('button', { name: 'Tambah Add-ons' });
     expect(button).toHaveClass('border-dotted', 'bg-transparent');
     fireEvent.click(button);
@@ -421,7 +461,7 @@ it.each(['PADEL', 'TENNIS'] as const)(
     useBookingStore
       .getState()
       .setBookingItems(useBookingStore.getState().bookingItems.map((item) => ({ ...item, sport })));
-    render(<CheckoutPage />);
+    renderCheckout();
     expect(screen.getAllByRole('button', { name: 'Konfirmasi booking' }).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Add-ons' }));
     fireEvent.click(screen.getByRole('button', { name: 'Simpan add-ons' }));
@@ -441,9 +481,68 @@ it.each(['PADEL', 'TENNIS'] as const)(
 );
 it('cancels add-on selection without changing the court order', () => {
   addTennisCourt();
-  render(<CheckoutPage />);
+  renderCheckout();
   fireEvent.click(screen.getByRole('button', { name: 'Tambah Add-ons' }));
   fireEvent.click(screen.getByRole('button', { name: 'Batal add-ons' }));
   expect(useBallboyCartStore.getState().courtItems).toEqual([]);
   expect(screen.getAllByText('Rp201.110').length).toBeGreaterThan(0);
+});
+
+it('submits both checked wallet IDs and previews both deductions for a combined user checkout', async () => {
+  addMembershipCourt();
+  mocks.multi = true;
+  const item = useBookingStore.getState().bookingItems[0]!;
+  useBookingStore
+    .getState()
+    .setBookingItems([
+      { ...item, timeSlot: '08:00 - 11:00', endTime: '11:00', endAt: '2030-10-23T11:00:00Z' }
+    ]);
+  renderCheckout();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Pakai paket Second package' }));
+  expect(screen.getByText('1 sesi akan dipakai · sisa setelah booking 0 sesi')).toBeInTheDocument();
+  expect(screen.getByText('2 sesi akan dipakai · sisa setelah booking 0 sesi')).toBeInTheDocument();
+  fireEvent.click(screen.getAllByRole('button', { name: 'Konfirmasi booking' })[0]!);
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalled());
+  expect(mocks.mutate.mock.calls[0][0]).toMatchObject({
+    membershipUserIds: ['membership-user', 'second-wallet'],
+    membershipCourtSlotIds: ['court-slot'],
+    useMembership: true
+  });
+  expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty('membershipUserId');
+});
+
+it('keeps every package unchecked for an ordinary customer and submits regular payment until the user opts in', async () => {
+  addMembershipCourt();
+  mocks.methods = [{ id: 'qris', name: 'QRIS', channel: 'QRIS', fees: 1000, percentage: '0' }];
+  render(<CheckoutPage />);
+  expect(screen.getByRole('checkbox', { name: 'Pakai paket All Hour' })).not.toBeChecked();
+  expect(screen.getByRole('checkbox', { name: /Pakai membership untuk/ })).not.toBeChecked();
+  expect(screen.queryByText(/Potongan Value Pack/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Ulangi mingguan' })).toBeNull();
+  fireEvent.click(screen.getAllByRole('button', { name: /Bayar Sekarang/i })[0]!);
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalled());
+  expect(mocks.mutate.mock.calls[0][0]).toMatchObject({
+    useMembership: false,
+    membershipCourtSlotIds: [],
+    paymentMethodId: 'qris'
+  });
+  expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty('membershipUserId');
+  expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty('membershipUserIds');
+  expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty('recurringBooking');
+});
+it('requires a fresh explicit package choice even if the shared cart still contains an admin recurring rule', () => {
+  addMembershipCourt();
+  useBookingStore
+    .getState()
+    .setRecurringBooking({
+      mode: 'ROLLING',
+      weekdays: [1],
+      startDate: '2030-10-23',
+      previewThrough: '2030-11-23',
+      sourceSlotIds: ['court-slot']
+    });
+  render(<CheckoutPage />);
+  expect(screen.getByRole('checkbox', { name: 'Pakai paket All Hour' })).not.toBeChecked();
+  expect(screen.queryByRole('button', { name: 'Ulangi mingguan' })).toBeNull();
+  expect(screen.queryByText(/Potongan Value Pack/)).toBeNull();
 });

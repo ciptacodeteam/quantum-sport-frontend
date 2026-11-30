@@ -221,7 +221,8 @@ export default function BookingLapangan() {
     [bookings, courtSport]
   );
 
-  // Pass membership data from selected customer to avoid separate API call
+  // Customer search supplies a fallback while the full wallet list loads.
+  const selectedMembershipUserId = useBookingStore((state) => state.selectedMembershipUserId);
   const membershipDiscount = useMembershipDiscount(
     localCustomerId,
     bookingItemsForDiscount,
@@ -230,7 +231,8 @@ export default function BookingLapangan() {
     courtSport,
     internalBooking ? false : recurringBooking ? true : useMembership,
     undefined,
-    !internalBooking && !!recurringBooking
+    !internalBooking && !!recurringBooking,
+    selectedMembershipUserId
   );
 
   // Update store with membership discount

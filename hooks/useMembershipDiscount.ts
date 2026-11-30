@@ -1,3 +1,4 @@
+import { selectMultipleMembershipSlots } from '@/lib/multiple-membership-slots';
 import { useTariffPeriods } from '@/hooks/useTariffPeriods';
 import { selectMembershipSlots } from '@/lib/membership-slot-selection';
 import { useQuery } from '@tanstack/react-query';
@@ -73,6 +74,9 @@ export interface ActiveMembership {
 
 export interface MembershipDiscountResult {
   activeMembership: ActiveMembership | null;
+  memberships?: ActiveMembership[];
+  membershipUsage?: { membershipUserId: string; sessions: number }[];
+  selectedMembershipUserIds?: string[];
   deferredUsage?: boolean;
   canUseMembership: boolean;
   remainingSessions: number;
@@ -86,21 +90,25 @@ export interface MembershipDiscountResult {
 
 /**
  * Custom hook to calculate membership discount for court bookings
- * @param customerId - The customer ID to fetch membership for (optional if membershipData is provided or isUser is true)
+ * @param customerId - The customer ID to fetch wallets for (isUser uses the authenticated customer)
  * @param bookingItems - Array of court booking items
- * @param membershipData - Optional membership data (if provided, will skip API call)
+ * @param membershipData - Optional fallback while the full wallet list loads
  * @param isUser - If true, fetches membership for current logged-in user instead of customerId
  * @returns Membership discount calculation result
  */
 export function useMembershipDiscount(
   customerId: string | null,
   bookingItems: BookingItem[],
-  membershipData?: { activeMembership: ActiveMembership | null } | null,
+  membershipData?: {
+    activeMembership: ActiveMembership | null;
+    memberships?: ActiveMembership[];
+  } | null,
   isUser: boolean = false,
   courtSport?: 'PADEL' | 'TENNIS',
   useMembership: boolean = true,
   requestedSlotIds?: string[] | null,
-  deferredUsage: boolean = false
+  deferredUsage: boolean = false,
+  selectedMembershipUserId?: string | string[] | null
 ): MembershipDiscountResult {
   const bookingSport = courtSport ?? bookingItems[0]?.sport;
   const suppliedMembershipMatches =
@@ -115,31 +123,70 @@ export function useMembershipDiscount(
   // Fetch membership for current user if isUser is true
   const { data: userMembershipData } = useQuery({
     ...myMembershipQueryOptions,
-    enabled: isUser && !suppliedMembershipMatches
+    enabled: isUser
   });
 
   // Fetch membership for customer (admin context) if customerId is provided
   const { data: adminMembershipData } = useQuery({
     ...adminCustomerMembershipQueryOptions(customerId || '', bookingSport),
-    enabled: !isUser && !!customerId && !suppliedMembershipMatches
+    enabled: !isUser && !!customerId
   });
 
   // Use provided membership data, user membership data, or admin membership data
-  const activeMembershipData = suppliedMembershipMatches
-    ? membershipData
-    : isUser
-      ? userMembershipData
-      : customerId
-        ? adminMembershipData
-        : null;
+  const activeMembershipData =
+    (isUser ? userMembershipData : adminMembershipData) ??
+    (suppliedMembershipMatches ? membershipData : null);
 
   return useMemo(() => {
-    const candidate = activeMembershipData?.activeMembership ?? null;
+    const memberships =
+      activeMembershipData?.memberships ??
+      (activeMembershipData?.activeMembership ? [activeMembershipData.activeMembership] : []);
+    const matchingMemberships = memberships.filter(
+      (pack) => pack.membership.sport === bookingSport
+    );
+    const compatibleMemberships = matchingMemberships.filter((pack) =>
+      bookingItems.every((item) =>
+        isTimeAllowedForMembershipType(pack.membership.type ?? 'ALL_HOUR', item.timeSlot, {
+          rules: tariffRules,
+          date: item.date,
+          sport: item.sport ?? courtSport,
+          endAt: item.endAt ?? item.endTime
+        })
+      )
+    );
+    if (isUser && Array.isArray(selectedMembershipUserId) && requestedSlotIds !== undefined) {
+      const packs = matchingMemberships.filter((pack) =>
+        selectedMembershipUserId.includes(pack.id)
+      );
+      return {
+        activeMembership: packs[0] ?? null,
+        memberships: matchingMemberships,
+        selectedMembershipUserIds: packs.map((pack) => pack.id),
+        remainingSessions: packs.reduce((sum, pack) => sum + pack.remainingSessions, 0),
+        ...selectMultipleMembershipSlots(
+          bookingItems,
+          isTariffLoading || isTariffError ? [] : packs,
+          useMembership ? requestedSlotIds : [],
+          courtSport,
+          Date.now(),
+          tariffRules
+        )
+      };
+    }
+    const candidate =
+      (!deferredUsage && selectedMembershipUserId
+        ? matchingMemberships.find((pack) => pack.id === selectedMembershipUserId)
+        : ((deferredUsage
+            ? compatibleMemberships.find((pack) => pack.remainingSessions > 0)
+            : undefined) ??
+          compatibleMemberships[0] ??
+          matchingMemberships[0])) ?? null;
     const activeMembership =
       bookingSport && candidate?.membership.sport === bookingSport ? candidate : null;
     if (requestedSlotIds !== undefined) {
       return {
         activeMembership,
+        memberships: matchingMemberships,
         remainingSessions: activeMembership?.remainingSessions ?? 0,
         ...selectMembershipSlots(
           bookingItems,
@@ -202,6 +249,7 @@ export function useMembershipDiscount(
 
     return {
       activeMembership,
+      memberships: matchingMemberships,
       canUseMembership: !!canUseMembership,
       remainingSessions,
       deferredUsage,
@@ -212,6 +260,8 @@ export function useMembershipDiscount(
     };
   }, [
     activeMembershipData,
+    isUser,
+    selectedMembershipUserId,
     bookingItems,
     courtSport,
     bookingSport,

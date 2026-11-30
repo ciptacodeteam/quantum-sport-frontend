@@ -47,6 +47,7 @@ export const myMembershipsQueryOptions = queryOptions({
 });
 
 export type UserMembershipResponse = {
+  memberships?: import('@/hooks/useMembershipDiscount').ActiveMembership[];
   activeMembership: {
     id: string;
     startDate: string;

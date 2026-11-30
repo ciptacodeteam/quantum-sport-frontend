@@ -21,6 +21,7 @@ export const adminCustomerQueryOptions = (id: string) =>
   });
 
 export type CustomerMembershipResponse = {
+  memberships?: import('@/hooks/useMembershipDiscount').ActiveMembership[];
   customer: string;
   activeMembership: {
     id: string;
