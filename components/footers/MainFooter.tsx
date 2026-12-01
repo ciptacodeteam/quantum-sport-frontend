@@ -106,7 +106,7 @@ export default function MainFooter() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-5 py-5 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>
             ©{new Date().getFullYear()} Black Padel. All Rights Reserved. Designed &amp; Developed
-            by <span className="font-medium text-black/75">Cosinus</span>.
+            by <span className="font-medium text-black/75">Looca</span>.
           </p>
           <BranchLink href="/terms-and-conditions" className={linkClassName}>
             Terms &amp; Conditions

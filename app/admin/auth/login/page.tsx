@@ -72,7 +72,7 @@ export default async function LoginPage() {
           </CardContent>
         </Card>
         <FieldDescription className="px-6 text-center">
-          &copy; {new Date().getFullYear()} Quantum Sport. All rights reserved.{' '}
+          &copy; {new Date().getFullYear()} Black Padel. All rights reserved.{' '}
           <Link
             href="https://ciptacode.id"
             className="hover:text-primary underline underline-offset-4"
