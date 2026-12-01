@@ -1,6 +1,7 @@
 'use client';
 
 import { Repeat2 } from 'lucide-react';
+import { getCourtBookingWindowApi } from '@/api/admin/court';
 import { createInternalCourtBookingApi } from '@/api/admin/booking';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { type BookingPurpose } from '@/lib/booking-purpose';
@@ -191,6 +192,16 @@ export default function BookingLapangan() {
   }, [selectedDateString, courtSport]);
 
   const adminBranchId = useBranchStore((state) => state.adminBranchId);
+  const { data: bookingWindow } = useQuery({
+    queryKey: ['admin', 'courts', 'booking-window', adminBranchId, courtSport],
+    queryFn: () => getCourtBookingWindowApi(courtSport),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true
+  });
+  const outsideBookingWindow = (date: Date) =>
+    isBefore(date, today, 'day') ||
+    (!!bookingWindow && formatDateString(date) > bookingWindow.endDate);
+
   const {
     data: slotsData,
     isLoading: isSlotsLoading,
@@ -909,7 +920,7 @@ export default function BookingLapangan() {
                     setCalendarOpen(false);
                   }
                 }}
-                disabled={(date) => isBefore(date, today, 'day')}
+                disabled={outsideBookingWindow}
                 autoFocus
               />
             </PopoverContent>
@@ -935,7 +946,7 @@ export default function BookingLapangan() {
                     setLocalSelectedDate(dateInfo.date);
                     setStoreDate(dateInfo.date);
                   }}
-                  disabled={isBefore(dateInfo.date, today, 'day')}
+                  disabled={outsideBookingWindow(dateInfo.date)}
                 >
                   <span className="text-xs leading-tight font-medium">{dateInfo.day}</span>
                   <span className="text-lg leading-none font-bold">{dateInfo.dayNumber}</span>

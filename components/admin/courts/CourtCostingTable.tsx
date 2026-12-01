@@ -702,7 +702,7 @@ const CourtCostingTable = ({ courtId }: Props) => {
               ? `${court.bookingWindowMonths} bulan ke depan`
               : 'Rentang tanggal',
             detail: court?.bookingWindowMonths
-              ? 'Diperpanjang otomatis setiap hari'
+              ? `User/client: ${court.bookingWindowMonths} bulan · Super admin & cashier: ${court.adminBookingWindowMonths ?? court.bookingWindowMonths} bulan`
               : 'Mengikuti jadwal yang tersimpan',
             Icon: CalendarDays
           },

@@ -32,14 +32,21 @@ import CreateCourtCostForm from './CreateCourtCostForm';
 beforeEach(() => vi.clearAllMocks());
 it('loads the saved duration and submits a rolling schedule without fixed dates', async () => {
   render(<CreateCourtCostForm courtId="court" />);
-  const months = screen.getByLabelText('Buka booking sampai (bulan ke depan)');
+  const months = screen.getByLabelText('Batas booking user/client (bulan ke depan)');
   expect(months).toHaveValue('2');
   expect(screen.queryByText('Mulai Dari')).toBeNull();
   expect(screen.queryByText('Sampai pada')).toBeNull();
+  fireEvent.change(screen.getByLabelText('Batas booking super admin & cashier (bulan ke depan)'), {
+    target: { value: '3' }
+  });
   fireEvent.change(months, { target: { value: '3' } });
   fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
   await waitFor(() =>
-    expect(mocks.mutate).toHaveBeenCalledWith({ ...mocks.court.data.rollingPricing, months: 3 })
+    expect(mocks.mutate).toHaveBeenCalledWith({
+      ...mocks.court.data.rollingPricing,
+      months: 3,
+      adminMonths: 3
+    })
   );
   expect(mocks.mutate.mock.calls[0][0]).not.toHaveProperty('fromDate');
 });

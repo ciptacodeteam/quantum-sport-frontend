@@ -120,3 +120,8 @@ export async function bulkDisableCourtSlotsApi(
   const { data } = await adminApi.put(`/courts/${courtId}/slots/bulk-disable`, payload);
   return data;
 }
+
+export async function getCourtBookingWindowApi(courtSport: 'PADEL' | 'TENNIS') {
+  const { data } = await adminApi.get('/courts/booking-window', { params: { courtSport } });
+  return data.data as { months: number; startDate: string; endDate: string };
+}

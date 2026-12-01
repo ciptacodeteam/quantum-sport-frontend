@@ -25,6 +25,7 @@ export const formSchema = z
   .object({
     courtId: z.string(),
     months: z.number().int().min(1).max(12),
+    adminMonths: z.number().int().min(1).max(12),
     days: z.array(z.number().int().min(1).max(7)).min(1, 'Pilih minimal satu hari.'),
     happyHourPrice: z.number().int().min(0).max(2147483647),
     happyHourDiscountPrice: z.number().int().min(0).max(2147483647),
@@ -58,6 +59,7 @@ const CreateCourtCostForm = ({ courtId }: Props) => {
     defaultValues: {
       courtId: courtId,
       months: 1,
+      adminMonths: 2,
       days: [1, 2, 3, 4, 5, 6, 7],
       happyHourPrice: 0,
       happyHourDiscountPrice: 0,
@@ -76,7 +78,12 @@ const CreateCourtCostForm = ({ courtId }: Props) => {
   const bands = resolveTariffPeriod(tariff.rules, undefined, court?.sport);
   useEffect(() => {
     if (court?.rollingPricing) {
-      form.reset({ ...court.rollingPricing, courtId, months: court.bookingWindowMonths ?? 1 });
+      form.reset({
+        ...court.rollingPricing,
+        courtId,
+        months: court.bookingWindowMonths ?? 1,
+        adminMonths: court.adminBookingWindowMonths ?? Math.max(2, court.bookingWindowMonths ?? 1)
+      });
     }
   }, [court, courtId, form]);
 
@@ -95,6 +102,7 @@ const CreateCourtCostForm = ({ courtId }: Props) => {
         });
         queryClient.invalidateQueries({ queryKey: ['admin', 'courts', courtId] });
         queryClient.invalidateQueries({ queryKey: ['courts', 'booking-window'] });
+        queryClient.invalidateQueries({ queryKey: ['admin', 'courts'] });
         closeDialog('create-court-costing');
       },
       onError: (err) => {
@@ -231,7 +239,7 @@ const CreateCourtCostForm = ({ courtId }: Props) => {
             </Field>
           </div>
           <Field>
-            <FieldLabel htmlFor="months">Buka booking sampai (bulan ke depan)</FieldLabel>
+            <FieldLabel htmlFor="months">Batas booking user/client (bulan ke depan)</FieldLabel>
             <Controller
               control={form.control}
               name="months"
@@ -253,6 +261,31 @@ const CreateCourtCostForm = ({ courtId }: Props) => {
               bulk rolling tetap berlaku saat durasi atau harga dasar diubah.
             </p>
             <FieldError>{form.formState.errors.months?.message}</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="adminMonths">
+              Batas booking super admin &amp; cashier (bulan ke depan)
+            </FieldLabel>
+            <Controller
+              control={form.control}
+              name="adminMonths"
+              render={({ field }) => (
+                <NumberInput
+                  id="adminMonths"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  min={1}
+                  max={12}
+                  allowNegative={false}
+                  decimalScale={0}
+                />
+              )}
+            />
+            <p className="text-muted-foreground text-sm">
+              Khusus pemesanan oleh super admin dan cashier. Batas bergulir setiap hari mengikuti
+              waktu Jakarta; user/client tetap mengikuti batas di atas.
+            </p>
+            <FieldError>{form.formState.errors.adminMonths?.message}</FieldError>
           </Field>
           <Field>
             <div className="inline-flex gap-2">

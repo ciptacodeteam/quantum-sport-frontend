@@ -173,9 +173,11 @@ export type Partnership = {
 
 export type Court = {
   bookingWindowMonths?: number | null;
+  adminBookingWindowMonths?: number | null;
   rollingPricing?: {
     courtId: string;
     months: number;
+    adminMonths?: number;
     days: number[];
     happyHourPrice: number;
     happyHourDiscountPrice: number;
