@@ -18,7 +18,7 @@ export type InHouseWallet = {
   totalMinutes: number;
   remainingMinutes: number;
   deletedAt?: string | null;
-  _count: { usages: number };
+  _count: { usages: number }; // Pemakaian aktif; riwayat yang sudah dikembalikan tidak dihitung.
   hourlyPrice: number;
   courtHourlyShare: number;
   extraParticipantHourlyPrice: number;

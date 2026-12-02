@@ -275,8 +275,21 @@ it('lets the user cancel deletion', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(mocks.remove).not.toHaveBeenCalled();
 });
-it('hides deletion for used and restored packages', () => {
+it('hides cancellation for packages with active usage even with full quota', () => {
   mocks.wallets = [{ ...unusedWallet, _count: { usages: 1 } }];
+  render(<InHouseCoaching />);
+  expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+});
+it('allows cancellation after all usage is restored and warns that revenue is excluded', () => {
+  mocks.wallets = [{ ...unusedWallet, _count: { usages: 0 } }];
+  render(<InHouseCoaching />);
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('nilainya tidak dihitung sebagai revenue');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel paket' }));
+  expect(mocks.remove).toHaveBeenCalledWith('wallet');
+});
+it('hides cancellation when quota has not been fully restored', () => {
+  mocks.wallets = [{ ...unusedWallet, remainingMinutes: 240 }];
   render(<InHouseCoaching />);
   expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
 });

@@ -736,7 +736,7 @@ export default function InHouseCoaching() {
                                       variant="lightNeutral"
                                       className="rounded-sm border-0 text-[11px] font-normal"
                                     >
-                                      Sudah pernah dipakai
+                                      Masih ada pemakaian / kuota belum penuh
                                     </Badge>
                                   )}
                                 </td>
