@@ -1,5 +1,8 @@
 'use client';
 
+import { useHasRole } from '@/hooks/useRoleAccess';
+import { getApiErrorMessage } from '@/lib/api-error';
+import { nowJakarta } from '@/lib/dayjs';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '@/lib/adminApi';
@@ -30,6 +33,7 @@ const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 export default function RecurringBookingRules() {
   const [open, setOpen] = useState(false);
   const [stopId, setStopId] = useState<string | null>(null);
+  const canStop = useHasRole(['ADMIN', 'SUPER_ADMIN']);
   const client = useQueryClient();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['admin', 'recurring-bookings'],
@@ -42,10 +46,12 @@ export default function RecurringBookingRules() {
     mutationFn: (id: string) => adminApi.put(`/bookings/recurring/${id}/stop`),
     onSuccess: () => {
       setStopId(null);
-      client.invalidateQueries({ queryKey: ['admin', 'recurring-bookings'] });
-      toast.success('Perpanjangan dihentikan. Booking yang sudah dibuat tetap berlaku.');
+      client.invalidateQueries({ queryKey: ['admin'] });
+      client.invalidateQueries({ queryKey: ['courts'] });
+      toast.success('Rutin dihentikan. Booking yang belum dimulai dibatalkan dan slot dilepas.');
     },
-    onError: () => toast.error('Aturan belum dapat dihentikan. Silakan coba lagi.')
+    onError: (error) =>
+      toast.error(getApiErrorMessage(error, 'Aturan belum dapat dihentikan. Silakan coba lagi.'))
   });
   return (
     <>
@@ -77,9 +83,9 @@ export default function RecurringBookingRules() {
               Kelola booking rutin
             </DialogTitle>
             <DialogDescription>
-              Menampilkan 100 aturan terbaru. Menghentikan aturan hanya menghentikan penambahan
-              jadwal; booking yang sudah terbentuk tetap berlaku dan dapat dibatalkan secara
-              terpisah.
+              Menampilkan 100 aturan terbaru. Hentikan perpanjangan membatalkan booking rutin yang
+              belum dimulai dan melepas slot untuk orang lain. Sesi yang sudah dimulai tetap
+              berlaku. Penghentian bersifat permanen.
             </DialogDescription>
           </DialogHeader>
           {isPending && <p className="text-sm">Memuat aturan…</p>}
@@ -128,16 +134,21 @@ export default function RecurringBookingRules() {
                   {item.date.slice(0, 10)}: {item.reason}
                 </p>
               ))}
-              {rule.isActive &&
+              {canStop &&
+                !rule.stoppedAt &&
+                (!rule.endDate || rule.endDate.slice(0, 10) >= nowJakarta().format('YYYY-MM-DD')) &&
                 (stopId === rule.id ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span>Hentikan penambahan jadwal baru?</span>
+                    <span>
+                      Hentikan rutin dan batalkan booking yang belum dimulai, termasuk layanan
+                      tambahannya? Slot akan dilepas untuk orang lain.
+                    </span>
                     <Button
                       size="sm"
                       disabled={stop.isPending}
                       onClick={() => stop.mutate(rule.id)}
                     >
-                      Ya, hentikan
+                      Ya, hentikan dan lepas slot
                     </Button>
                     <Button
                       size="sm"
@@ -149,7 +160,12 @@ export default function RecurringBookingRules() {
                     </Button>
                   </div>
                 ) : (
-                  <Button variant="outline" size="sm" onClick={() => setStopId(rule.id)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={stop.isPending}
+                    onClick={() => setStopId(rule.id)}
+                  >
                     Hentikan perpanjangan
                   </Button>
                 ))}
