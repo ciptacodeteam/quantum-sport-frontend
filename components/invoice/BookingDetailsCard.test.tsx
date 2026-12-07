@@ -55,3 +55,9 @@ it('keeps adjacent membership and cash slots separate in a mixed invoice', () =>
   expect(screen.getByText('01.00 - 02.00')).toBeInTheDocument();
   expect(screen.queryByText('00.00 - 02.00')).toBeNull();
 });
+
+it('shows a fully discounted court as zero without a membership label', () => {
+  render(<BookingDetailsCard details={[{ ...slot('00:00', '01:00'), discountPrice: 0 }]} />);
+  expect(screen.getByText('Rp0')).toBeInTheDocument();
+  expect(screen.queryByText('Value Pack')).not.toBeInTheDocument();
+});

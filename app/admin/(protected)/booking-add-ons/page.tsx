@@ -1,4 +1,5 @@
 'use client';
+import { courtHourlyDiscount } from '@/lib/court-hourly-discount';
 import BookingInHouseSelection, {
   usableInHouseWallets
 } from '@/components/admin/booking/BookingInHouseSelection';
@@ -236,6 +237,7 @@ export default function BookingAddOns() {
     setMembershipDiscount(membershipDiscount.discountAmount);
   }, [membershipDiscount.discountAmount, setMembershipDiscount]);
 
+  const courtDiscountPerHour = useBookingStore((state) => state.courtDiscountPerHour);
   const managementPricing = managementCourtPricing(
     bookingItems,
     managementCustomer,
@@ -251,6 +253,17 @@ export default function BookingAddOns() {
         (!managementCustomerQuery.isPending &&
           !managementCustomerQuery.isError &&
           !!managementCustomer)));
+  const hourlyDiscountEnabled =
+    !recurringBooking && !membershipDiscount.canUseMembership && !inHouseSelections.length;
+  const hourlyDiscount = hourlyDiscountEnabled
+    ? courtHourlyDiscount(
+        bookingItems,
+        courtDiscountPerHour,
+        managementPricing.courtPrices,
+        selectedCoaches,
+        tariffRules
+      )
+    : 0;
   const totalAmount =
     membershipDiscount.discountedTotal +
     coachTotal +
@@ -258,7 +271,8 @@ export default function BookingAddOns() {
     inHouseCoverage +
     inHouseExtras +
     inHouseSingleTotal -
-    managementPricing.coverage;
+    managementPricing.coverage -
+    hourlyDiscount;
 
   const amountDue = Math.max(
     0,
@@ -436,6 +450,7 @@ export default function BookingAddOns() {
 
     const payload: AdminCheckoutPayload = {
       expectedTotal: amountDue,
+      courtDiscountPerHour: hourlyDiscountEnabled ? courtDiscountPerHour : 0,
       totalHours: Math.max(1, Math.round(totalHours * 100) / 100), // Round to 2 decimal places, minimum 1,
       courtSlots: courtSlots.length > 0 ? courtSlots : undefined,
       adminNote: bookingAdminNote || undefined,
@@ -912,6 +927,8 @@ export default function BookingAddOns() {
 
         {/* Booking Summary - Responsive */}
         <BookingSummary
+          hourlyDiscount={hourlyDiscount}
+          hourlyDiscountEnabled={hourlyDiscountEnabled}
           bookingItems={bookingItems}
           selectedCustomerId={selectedCustomerId}
           selectedCustomerName={storeCustomerName}

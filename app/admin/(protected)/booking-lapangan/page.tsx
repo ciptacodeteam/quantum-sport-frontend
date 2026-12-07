@@ -1,5 +1,6 @@
 'use client';
 
+import { courtHourlyDiscount } from '@/lib/court-hourly-discount';
 import { Repeat2 } from 'lucide-react';
 import { getCourtBookingWindowApi } from '@/api/admin/court';
 import { createInternalCourtBookingApi } from '@/api/admin/booking';
@@ -706,6 +707,7 @@ export default function BookingLapangan() {
   };
 
   // Use membership discount calculation
+  const courtDiscountPerHour = useBookingStore((state) => state.courtDiscountPerHour);
   const managementPricing = managementCourtPricing(
     bookingItemsForDiscount,
     managementCustomerQuery.data ?? selectedCustomer,
@@ -713,7 +715,17 @@ export default function BookingLapangan() {
     internalBooking || membershipDiscount.canUseMembership,
     tariffRules
   );
-  const totalPrice = membershipDiscount.discountedTotal - managementPricing.coverage;
+  const hourlyDiscountEnabled =
+    !internalBooking && !recurringBooking && !membershipDiscount.canUseMembership;
+  const hourlyDiscount = hourlyDiscountEnabled
+    ? courtHourlyDiscount(
+        bookingItemsForDiscount,
+        courtDiscountPerHour,
+        managementPricing.courtPrices
+      )
+    : 0;
+  const totalPrice =
+    membershipDiscount.discountedTotal - managementPricing.coverage - hourlyDiscount;
 
   const internalBookingMutation = useMutation({
     mutationFn: createInternalCourtBookingApi,
@@ -1368,6 +1380,8 @@ export default function BookingLapangan() {
 
           {/* Booking Summary - Responsive */}
           <BookingSummary
+            hourlyDiscount={hourlyDiscount}
+            hourlyDiscountEnabled={hourlyDiscountEnabled}
             customerOptional={internalBooking}
             bookingControls={
               <section className="space-y-3" aria-label="Jenis booking">

@@ -40,9 +40,11 @@ export function groupBookingSchedule(details: BookingScheduleDetail[]) {
         : {}),
       price: detail.membershipCovered
         ? 0
-        : discount > 0
-          ? discount
-          : detail.price || detail.slot.price || 0
+        : detail.discountPrice != null
+          ? detail.discountPrice
+          : discount > 0
+            ? discount
+            : detail.price || detail.slot.price || 0
     });
   }
 

@@ -61,6 +61,7 @@ export default function IncomeBySourceSection({ data, isLoading }: IncomeBySourc
   const bySource = data.bySource || {};
 
   const fallbackSourceTotals: Record<string, number> = {
+    CustomerDiscount: Number(summary.discountedBookingIncome || 0),
     Online: Number(summary.onlineBookingIncome || 0),
     Cashier: Number(summary.cashierBookingIncome || 0),
     'Class Bookings': Number(summary.classBookingIncome || 0),
@@ -69,6 +70,14 @@ export default function IncomeBySourceSection({ data, isLoading }: IncomeBySourc
   };
 
   const sourceConfigs = [
+    {
+      key: 'CustomerDiscount',
+      title: 'Customer Diskon',
+      icon: IconCash,
+      color: 'text-rose-500',
+      bgColor: 'bg-rose-500/10',
+      barColor: 'bg-rose-500'
+    },
     {
       key: 'Online',
       title: 'Online Booking',

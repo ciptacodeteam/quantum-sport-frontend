@@ -622,3 +622,14 @@ it('previews and submits the 100000 management court tariff without selecting an
     })
   );
 });
+
+it('keeps the hourly court discount through checkout for three hours', () => {
+  useBookingStore.setState({ useMembership: false, courtDiscountPerHour: 50000 });
+  render(<BookingAddOns />);
+  expect(mocks.summary.hourlyDiscount).toBe(150000);
+  expect(mocks.summary.totalAmount).toBe(150000);
+  confirmBooking();
+  expect(mocks.mutate).toHaveBeenCalledWith(
+    expect.objectContaining({ courtDiscountPerHour: 50000, expectedTotal: 150000, totalHours: 3 })
+  );
+});

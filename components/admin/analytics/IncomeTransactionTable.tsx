@@ -53,6 +53,7 @@ export type IncomeTransaction = {
 const sourceLabels: Record<string, string> = {
   Online: 'Online Booking',
   Cashier: 'Cashier Booking',
+  CustomerDiscount: 'Customer Diskon',
   Membership: 'Membership',
   InHouse: 'Paket Coach In-house',
   'Class Bookings': 'Transaksi kelas',

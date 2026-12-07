@@ -52,6 +52,8 @@ import { IconChevronDown, IconX } from '@tabler/icons-react';
  * Props for the BookingSummary component
  */
 export interface BookingSummaryProps {
+  hourlyDiscount?: number;
+  hourlyDiscountEnabled?: boolean;
   managementCourtPrices?: Record<string, number>;
   managementCoverage?: number;
   inHouseCoverage?: number;
@@ -211,6 +213,8 @@ const formatCurrency = (value: number) => {
 };
 
 export default function BookingSummary({
+  hourlyDiscount = 0,
+  hourlyDiscountEnabled = false,
   bookingItems,
   selectedCustomerId,
   selectedCustomerName,
@@ -262,6 +266,9 @@ export default function BookingSummary({
   sticky = true,
   width = 'w-full min-w-0'
 }: BookingSummaryProps) {
+  const discountId = useId();
+  const courtDiscountPerHour = useBookingStore((state) => state.courtDiscountPerHour);
+  const setCourtDiscountPerHour = useBookingStore((state) => state.setCourtDiscountPerHour);
   const membershipChoiceId = useId();
   const descriptionId = useId();
   // Customer selection states
@@ -836,6 +843,28 @@ export default function BookingSummary({
             </div>
           )}
 
+          {showCourtBookings && hourlyDiscountEnabled && (
+            <div className="space-y-2">
+              <Label htmlFor={discountId}>Diskon lapangan per jam (Rp)</Label>
+              <Input
+                id={discountId}
+                type="number"
+                min={0}
+                max={2147483647}
+                step={1}
+                value={courtDiscountPerHour || ''}
+                placeholder="0"
+                onChange={(event) => {
+                  const amount = Number(event.target.value);
+                  if (Number.isInteger(amount) && amount >= 0 && amount <= 2147483647)
+                    setCourtDiscountPerHour(amount);
+                }}
+              />
+              <p className="text-muted-foreground text-xs">
+                Otomatis dikalikan durasi setiap lapangan. Maksimal sebesar harga lapangan.
+              </p>
+            </div>
+          )}
           {coachControls}
 
           {/* Selected Coaches */}
@@ -1038,6 +1067,12 @@ export default function BookingSummary({
               <div className="flex items-center justify-between text-xs text-blue-600">
                 <span>Potongan Coaching (Admin)</span>
                 <span className="font-medium">- {formatCurrency(bundleDiscount)}</span>
+              </div>
+            )}
+            {hourlyDiscount > 0 && (
+              <div className="flex items-center justify-between text-sm text-green-600">
+                <span>Diskon lapangan</span>
+                <span>- {formatCurrency(hourlyDiscount)}</span>
               </div>
             )}
             <Separator />

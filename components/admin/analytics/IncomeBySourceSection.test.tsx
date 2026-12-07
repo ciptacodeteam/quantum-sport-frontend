@@ -25,6 +25,7 @@ const report = () => ({
 it('removes the class card and reconciles gross payments, fees and net revenue per source', () => {
   render(<IncomeBySourceSection data={report()} isLoading={false} />);
   expect(screen.getAllByRole('article').map((card) => card.getAttribute('aria-label'))).toEqual([
+    'Customer Diskon',
     'Online Booking',
     'Cashier Booking',
     'Membership'
@@ -54,7 +55,7 @@ it('keeps actual class income in the reconciliation table without restoring a cl
   data.summary.totalTransactions++;
   data.bySource['Class Bookings'] = { count: 1, total: 100000, processingFee: 5000 };
   render(<IncomeBySourceSection data={data} isLoading={false} />);
-  expect(screen.getAllByRole('article')).toHaveLength(3);
+  expect(screen.getAllByRole('article')).toHaveLength(4);
   const row = screen.getByRole('row', { name: /Transaksi kelas/ });
   expect(row).toHaveTextContent(/105\.000.*5\.000.*100\.000/);
   expect(screen.queryByRole('row', { name: /Belum terkelompok/ })).not.toBeInTheDocument();
@@ -141,4 +142,16 @@ it('shows recorded court and coach revenues separately from total source revenue
   expect(breakdown).toHaveTextContent('210.000');
   expect(breakdown).toHaveTextContent('Coach');
   expect(breakdown).toHaveTextContent('400.000');
+});
+
+it('includes discounted bookings in the source card and reconciliation', () => {
+  const data = report();
+  data.bySource.CustomerDiscount = { count: 1, total: 100000, processingFee: 0 };
+  data.summary.totalNetAmount += 100000;
+  data.summary.totalGrossAmount += 100000;
+  data.summary.totalTransactions++;
+  render(<IncomeBySourceSection data={data} isLoading={false} />);
+  expect(screen.getByRole('article', { name: 'Customer Diskon' })).toHaveTextContent(/100\.000/);
+  expect(screen.getByRole('row', { name: /Customer Diskon/ })).toHaveTextContent(/100\.000/);
+  expect(screen.queryByRole('row', { name: /Belum terkelompok/ })).not.toBeInTheDocument();
 });
