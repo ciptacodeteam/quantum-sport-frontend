@@ -23,14 +23,12 @@ export default function BookingRowActions({
   status,
   approving,
   onApprove,
-  onCancel,
   onRescheduleSuccess
 }: {
   booking: Booking;
   status: BookingStatus;
   approving: boolean;
   onApprove: () => void;
-  onCancel: () => void;
   onRescheduleSuccess: () => void;
 }) {
   const [viewOpen, setViewOpen] = useState(false);
@@ -102,7 +100,7 @@ export default function BookingRowActions({
                 status={detail.data!.status}
                 approving={approving}
                 onApprove={onApprove}
-                onCancel={onCancel}
+                onCancelled={() => setManageOpen(false)}
               />
             ) : (
               fallback

@@ -2,12 +2,7 @@
 import BookingDateFilter from '@/components/admin/bookings/BookingDateFilter';
 import { useBookingDateFilter } from '@/hooks/useBookingDateFilter';
 
-import {
-  approveBookingApi,
-  cancelBookingApi,
-  exportBookingsApi,
-  updateBookingStatusApi
-} from '@/api/admin/booking';
+import { approveBookingApi, exportBookingsApi, updateBookingStatusApi } from '@/api/admin/booking';
 import BookingRowActions from '@/components/admin/bookings/BookingRowActions';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 import { useSearchParams } from 'next/navigation';
@@ -25,7 +20,6 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useConfirmMutation } from '@/hooks/useConfirmDialog';
 import { BOOKING_STATUS_BADGE_VARIANT, BookingStatus } from '@/lib/constants';
 import { bookingScheduleInJakarta, formatBookingDate } from '@/lib/booking-display';
 import { formatPhone, getTwoWordName } from '@/lib/utils';
@@ -118,34 +112,6 @@ const BookingTable = ({ courtSport }: BookingTableProps) => {
       toast.error('Gagal mengkonfirmasi pemesanan.');
     }
   });
-
-  const { confirmAndMutate: cancelBooking } = useConfirmMutation(
-    {
-      mutationFn: (id: string) => cancelBookingApi(id, 'Dibatalkan oleh admin')
-    },
-    {
-      title: 'Batalkan Pemesanan',
-      description:
-        'Batalkan pemesanan lapangan beserta seluruh coach dan ballboy terkait? Slot layanan akan dilepas, termasuk layanan dengan invoice terpisah. Refund pembayaran lunas perlu ditinjau manual.',
-      confirmText: 'Batalkan',
-      cancelText: 'Batal',
-      destructive: true,
-      toastMessages: {
-        loading: 'Membatalkan pemesanan...',
-        success: () => 'Pemesanan berhasil dibatalkan.',
-        error: 'Gagal membatalkan pemesanan.'
-      },
-      invalidate: [
-        ['admin', 'bookings'],
-        ['admin', 'schedule'],
-        ['admin', 'coaching'],
-        ['admin', 'analytics'],
-        ['admin', 'booked-coaches'],
-        ['admin', 'booked-ballboys'],
-        ['admin', 'inhouse']
-      ]
-    }
-  );
 
   const colHelper = createColumnHelper<Booking>();
 
@@ -331,7 +297,6 @@ const BookingTable = ({ courtSport }: BookingTableProps) => {
               status={status}
               approving={isApproving && approvingBookingId === booking.id}
               onApprove={() => approveBooking(booking.id)}
-              onCancel={() => void cancelBooking(booking.id)}
               onRescheduleSuccess={() => {
                 void queryClient.invalidateQueries({ queryKey: ['admin', 'bookings'] });
                 void queryClient.invalidateQueries({ queryKey: ['admin', 'schedule'] });
@@ -341,15 +306,7 @@ const BookingTable = ({ courtSport }: BookingTableProps) => {
         }
       })
     ],
-    [
-      colHelper,
-      updateStatus,
-      approveBooking,
-      isApproving,
-      approvingBookingId,
-      cancelBooking,
-      queryClient
-    ]
+    [colHelper, updateStatus, approveBooking, isApproving, approvingBookingId, queryClient]
   );
 
   const queryParams = useMemo(() => {

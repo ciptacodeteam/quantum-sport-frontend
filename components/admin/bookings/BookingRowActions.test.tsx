@@ -39,7 +39,6 @@ function setup(status: BookingStatus = BookingStatus.HOLD) {
         status={status}
         approving={false}
         onApprove={onApprove}
-        onCancel={vi.fn()}
         onRescheduleSuccess={vi.fn()}
       />
     </QueryClientProvider>

@@ -23,10 +23,12 @@ import {
 
 export default function CancelBookingDialog({
   booking,
-  onCancelled
+  onCancelled,
+  disabled = false
 }: {
   booking: Booking;
   onCancelled: () => void;
+  disabled?: boolean;
 }) {
   const canCancel = useHasRole(['ADMIN', 'SUPER_ADMIN']);
   const [open, setOpen] = useState(false);
@@ -64,6 +66,7 @@ export default function CancelBookingDialog({
     <>
       <Button
         variant="outline"
+        disabled={disabled}
         className="text-destructive hover:bg-destructive/5 hover:text-destructive"
         onClick={() => {
           cancel.reset();

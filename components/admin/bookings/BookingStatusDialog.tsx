@@ -1,7 +1,6 @@
 'use client';
 
-import { useHasRole } from '@/hooks/useRoleAccess';
-import { IconCheck, IconX } from '@tabler/icons-react';
+import { IconCheck } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/clipboard-copy';
@@ -20,21 +19,21 @@ import {
 import { BOOKING_STATUS_BADGE_VARIANT, BookingStatus } from '@/lib/constants';
 import { cn, formatPhone } from '@/lib/utils';
 import type { Booking } from '@/types/model';
+import CancelBookingDialog from './CancelBookingDialog';
 
 export default function BookingStatusDialog({
   booking,
   status,
   approving = false,
   onApprove,
-  onCancel
+  onCancelled
 }: {
   booking: Booking;
   status: BookingStatus;
   approving?: boolean;
   onApprove: () => void;
-  onCancel: () => void;
+  onCancelled: () => void;
 }) {
-  const canCancel = useHasRole(['ADMIN', 'SUPER_ADMIN']);
   const schedules = bookingScheduleInJakarta(booking.details || []);
   const isHold = status === BookingStatus.HOLD;
   const isExpired =
@@ -151,17 +150,7 @@ export default function BookingStatusDialog({
           </Button>
         </DialogClose>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {canCancel && (
-            <Button
-              variant="outline"
-              className="border-destructive/25 text-destructive hover:bg-destructive/5 hover:text-destructive rounded-lg shadow-none"
-              onClick={onCancel}
-              disabled={approving}
-            >
-              <IconX className="size-4" />
-              Batalkan
-            </Button>
-          )}
+          <CancelBookingDialog booking={booking} onCancelled={onCancelled} disabled={approving} />
           {isHold && (
             <Button className="rounded-lg" onClick={onApprove} loading={approving}>
               <IconCheck className="size-4" />
