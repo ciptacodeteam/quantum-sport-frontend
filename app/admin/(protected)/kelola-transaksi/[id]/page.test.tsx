@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   error: false,
   refetch: vi.fn()
 }));
+vi.mock('@/components/admin/bookings/MembershipToRegular', () => ({ default: () => null }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'invoice-1' }) }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({

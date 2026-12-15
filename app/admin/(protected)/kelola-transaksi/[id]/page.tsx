@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import MembershipToRegular from '@/components/admin/bookings/MembershipToRegular';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Mail, Phone, UserRound } from 'lucide-react';
@@ -308,6 +309,16 @@ export default function InvoiceDetailPage() {
                 Rincian lapangan dan layanan. Semua jam mengikuti WIB.
               </p>
             </div>
+            {booking.id && (
+              <MembershipToRegular
+                bookingId={booking.id}
+                eligible={
+                  !!booking.membershipUserId &&
+                  booking.status === 'CONFIRMED' &&
+                  invoice.status === 'PAID'
+                }
+              />
+            )}
             <Badge variant={booking.status === 'CONFIRMED' ? 'lightSuccess' : 'outline'}>
               {bookingLabels[booking.status] ?? booking.status}
             </Badge>

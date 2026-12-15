@@ -303,3 +303,18 @@ it('shows a Cancel badge and zero revenue for a cancelled in-house package sale'
   expect(screen.getByText('Cancel')).toBeInTheDocument();
   expect(screen.getByText('Nominal dibatalkan tidak masuk revenue.')).toBeInTheDocument();
 });
+
+it('marks corrected membership invoices in revenue and grouped invoice details', () => {
+  render(
+    <IncomeTransactionTable
+      groupByBooking
+      transactions={[
+        { ...transaction(1), bookingId: 'shared', membershipCorrection: true },
+        { ...transaction(2), bookingId: 'shared' }
+      ]}
+    />
+  );
+  expect(screen.getAllByText('Koreksi')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: /2 invoice/ }));
+  expect(screen.getAllByText('Koreksi')).toHaveLength(2);
+});

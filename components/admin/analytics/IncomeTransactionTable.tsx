@@ -42,6 +42,7 @@ export type IncomeTransaction = {
   netAmount: number;
   revenueBreakdown?: { court: number; coach: number; ballboy: number; other: number };
   excludedAmount?: number;
+  membershipCorrection?: boolean;
   reschedule?: {
     at: string;
     bookingId: string;
@@ -421,6 +422,11 @@ export default function IncomeTransactionTable({
                             invoices={row.invoices}
                             details={row.invoices.length === 1}
                           />
+                          {row.invoices.some((invoice) => invoice.membershipCorrection) && (
+                            <div className="mt-2">
+                              <Badge variant="lightWarning">Koreksi</Badge>
+                            </div>
+                          )}
                           <RescheduleStatus
                             invoices={row.invoices}
                             details={row.invoices.length === 1}
@@ -518,6 +524,11 @@ export default function IncomeTransactionTable({
                                         </p>
                                       </div>
                                     </div>
+                                    {invoice.membershipCorrection && (
+                                      <div className="mt-2">
+                                        <Badge variant="lightWarning">Koreksi</Badge>
+                                      </div>
+                                    )}
                                     <CancellationStatus invoices={[invoice]} />
                                     <RescheduleStatus invoices={[invoice]} details />
                                     <div className="mt-4 border-t pt-3">

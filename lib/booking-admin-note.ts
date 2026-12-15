@@ -32,6 +32,23 @@ export function parseBookingAdminNote(note: string) {
       notes.push('Pemesanan rutin keanggotaan. Kuota dipotong saat jam bermain (WIB).');
       continue;
     }
+    const correction = line.match(/^\[MEMBERSHIP_CORRECTION\] (.+)$/);
+    if (correction) {
+      try {
+        const audit = z
+          .object({ at: z.string().datetime(), sessions: z.number() })
+          .parse(JSON.parse(correction[1]));
+        history.push({
+          title: 'Koreksi membership ke reguler',
+          at: audit.at,
+          description: `Kuota ${audit.sessions} jam dikembalikan. Invoice tidak berubah.`,
+          raw: line
+        });
+        continue;
+      } catch {
+        /* Keep malformed history visible. */
+      }
+    }
     const marker = line.match(/^\[(COURT_CHANGE|COURT_RESCHEDULE)\] (.+)$/);
     if (marker) {
       try {
