@@ -1,5 +1,6 @@
 'use client';
 import BookingDescription from './BookingDescription';
+import MembershipToRegular from './MembershipToRegular';
 import { bookingPurposeLabel, isInternalBooking } from '@/lib/booking-purpose';
 
 import { Badge } from '@/components/ui/badge';
@@ -167,6 +168,12 @@ export default function BookingDetailsDialog({
             </div>
           )}
         </dl>
+
+        {booking.membershipUserId &&
+          status === BookingStatus.CONFIRMED &&
+          booking.invoice?.status === 'PAID' && (
+            <MembershipToRegular bookingId={booking.id} eligible />
+          )}
 
         {status === BookingStatus.HOLD && booking.holdExpiresAt && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">

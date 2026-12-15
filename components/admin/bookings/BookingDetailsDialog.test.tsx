@@ -4,6 +4,9 @@ import { Dialog } from '@/components/ui/dialog';
 import { BookingStatus } from '@/lib/constants';
 import type { Booking } from '@/types/model';
 import BookingDetailsDialog from './BookingDetailsDialog';
+vi.mock('./MembershipToRegular', () => ({
+  default: ({ bookingId }: { bookingId: string }) => <button>Koreksi {bookingId}</button>
+}));
 vi.mock('@/hooks/useRoleAccess', () => ({ useHasRole: () => true }));
 vi.mock('./RescheduleCourtDialog', () => ({
   RescheduleCourtDialog: ({ detail, canReschedule }: any) => (
@@ -108,4 +111,13 @@ it('merges unsorted late hours through midnight without changing the original sl
   expect(within(schedule).getByText('22:00–00:00 WIB')).toBeInTheDocument();
   expect(within(schedule).getByText('Rp 20.000')).toBeInTheDocument();
   expect(details[0].id).toBe('court-1-2026-11-21-23');
+});
+
+it('offers membership correction in the booking details for a paid membership booking', () => {
+  mount({ membershipUserId: 'pack', invoice: { status: 'PAID' } as any });
+  expect(screen.getByRole('button', { name: 'Koreksi booking' })).toBeInTheDocument();
+});
+it('does not offer membership correction for a regular booking', () => {
+  mount({ invoice: { status: 'PAID' } as any });
+  expect(screen.queryByRole('button', { name: 'Koreksi booking' })).not.toBeInTheDocument();
 });
