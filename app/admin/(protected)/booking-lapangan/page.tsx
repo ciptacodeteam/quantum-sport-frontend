@@ -112,9 +112,13 @@ type SelectedBooking = {
 
 export default function BookingLapangan() {
   const queryClient = useQueryClient();
-  const [bookingPurpose, setBookingPurpose] = useState<BookingPurpose>('REGULAR');
-  const [activityName, setActivityName] = useState('');
-  const internalBooking = bookingPurpose !== 'REGULAR';
+  const [bookingPurpose, setBookingPurpose] = useState<BookingPurpose>(() =>
+    useBookingStore.getState().eventName ? 'EVENT' : 'REGULAR'
+  );
+  const [activityName, setActivityName] = useState(() => useBookingStore.getState().eventName);
+  const [freeEvent, setFreeEvent] = useState(false);
+  const internalBooking =
+    bookingPurpose === 'COACH_TRAINING' || (bookingPurpose === 'EVENT' && freeEvent);
   const currentTime = useBookingClock();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -776,7 +780,15 @@ export default function BookingLapangan() {
       toast.error('Slot lapangan tidak valid. Silakan pilih ulang.');
       return;
     }
-    if (bookingPurpose !== 'REGULAR') {
+    if (bookingPurpose !== 'REGULAR' && !activityName.trim()) {
+      toast.error(
+        bookingPurpose === 'COACH_TRAINING'
+          ? 'Isi nama coach terlebih dahulu.'
+          : 'Isi nama event terlebih dahulu.'
+      );
+      return;
+    }
+    if (internalBooking) {
       if (!activityName.trim()) {
         toast.error(
           bookingPurpose === 'COACH_TRAINING'
@@ -798,6 +810,7 @@ export default function BookingLapangan() {
       });
       return;
     }
+    useBookingStore.getState().setEventName(bookingPurpose === 'EVENT' ? activityName.trim() : '');
     router.push(`/admin/booking-add-ons?courtSport=${courtSport}`);
   };
 
@@ -1408,7 +1421,7 @@ export default function BookingLapangan() {
                     </SelectContent>
                   </Select>
                 </div>
-                {internalBooking && (
+                {bookingPurpose !== 'REGULAR' && (
                   <>
                     <div className="space-y-2">
                       <Label htmlFor="booking-activity">
@@ -1422,18 +1435,30 @@ export default function BookingLapangan() {
                         onChange={(event) => setActivityName(event.target.value)}
                       />
                     </div>
-                    <p className="text-muted-foreground text-xs">
-                      Tanpa pembayaran dan tidak masuk revenue. Slot yang dibooking tidak tersedia
-                      untuk user maupun admin. Pelanggan atau walk-in di atas dicatat sebagai
-                      penanggung jawab opsional; boleh dikosongkan.
-                    </p>
+                    {bookingPurpose === 'EVENT' && (
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={freeEvent}
+                          onChange={(event) => setFreeEvent(event.target.checked)}
+                        />
+                        Event gratis
+                      </label>
+                    )}
+                    {internalBooking && (
+                      <p className="text-muted-foreground text-xs">
+                        Tanpa pembayaran dan tidak masuk revenue. Slot yang dibooking tidak tersedia
+                        untuk user maupun admin. Pelanggan atau walk-in di atas dicatat sebagai
+                        penanggung jawab opsional; boleh dikosongkan.
+                      </p>
+                    )}
                   </>
                 )}
               </section>
             }
             showMembershipInfo={!internalBooking}
             recurringControls={
-              !internalBooking &&
+              bookingPurpose === 'REGULAR' &&
               useMembership &&
               localCustomerId &&
               membershipDiscount.activeMembership ? (
@@ -1599,7 +1624,7 @@ export default function BookingLapangan() {
               loading: internalBookingMutation.isPending,
               disabled:
                 (!internalBooking && !localCustomerId && !(storeWalkInName && storeWalkInPhone)) ||
-                (internalBooking && !activityName.trim()) ||
+                (bookingPurpose !== 'REGULAR' && !activityName.trim()) ||
                 bookings.length === 0
             }}
             secondaryActions={[

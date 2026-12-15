@@ -633,3 +633,23 @@ it('keeps the hourly court discount through checkout for three hours', () => {
     expect.objectContaining({ courtDiscountPerHour: 50000, expectedTotal: 150000, totalHours: 3 })
   );
 });
+
+it('sends the event name and hourly discount to checkout', async () => {
+  useBookingStore.setState({
+    eventName: 'Turnamen',
+    courtDiscountPerHour: 25000,
+    useMembership: false
+  });
+  render(<BookingAddOns />);
+  choosePayment();
+  await act(async () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi Booking' }))
+  );
+  expect(mocks.mutate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      purpose: 'EVENT',
+      activityName: 'Turnamen',
+      courtDiscountPerHour: 25000
+    })
+  );
+});

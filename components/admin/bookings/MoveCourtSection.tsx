@@ -29,7 +29,8 @@ export default function MoveCourtSection({
   const eligible =
     booking.status === 'CONFIRMED' &&
     (isTraining ||
-      ((booking.purpose ?? 'REGULAR') === 'REGULAR' && booking.invoice?.status === 'PAID')) &&
+      ((booking.purpose === 'EVENT' || (booking.purpose ?? 'REGULAR') === 'REGULAR') &&
+        booking.invoice?.status === 'PAID')) &&
     !!detail.slot &&
     isCourtWallSlotBookable(detail.slot.startAt, now);
   const options = useQuery({

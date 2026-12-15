@@ -120,7 +120,7 @@ const BookingTable = ({ courtSport }: BookingTableProps) => {
       colHelper.accessor('invoice.number', {
         header: 'Invoice',
         cell: (info) =>
-          isInternalBooking(info.row.original) ? (
+          isInternalBooking(info.row.original) && !info.getValue() ? (
             <Badge variant="outline">{bookingPurposeLabel(info.row.original.purpose)}</Badge>
           ) : (
             <div className="flex min-w-44 items-center gap-2">

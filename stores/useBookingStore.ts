@@ -120,6 +120,8 @@ export interface SelectedInventory {
 }
 
 interface BookingState {
+  eventName: string;
+  setEventName: (name: string) => void;
   courtDiscountPerHour: number;
   setCourtDiscountPerHour: (amount: number) => void;
   selectedInHouse: InHouseChoice[];
@@ -187,6 +189,8 @@ interface BookingState {
 export const useBookingStore = create<BookingState>()(
   persist(
     (set, get) => ({
+      eventName: '',
+      setEventName: (eventName) => set({ eventName }),
       courtDiscountPerHour: 0,
       setCourtDiscountPerHour: (amount) => set({ courtDiscountPerHour: amount }),
       selectedMembershipUserId: null,
@@ -444,6 +448,7 @@ export const useBookingStore = create<BookingState>()(
 
       clearAll: () =>
         set({
+          eventName: '',
           courtDiscountPerHour: 0,
           selectedMembershipUserId: null,
           useMembership: true,
@@ -484,6 +489,7 @@ export const useBookingStore = create<BookingState>()(
       name: 'booking-storage',
       storage: typeof window !== 'undefined' ? createJSONStorage(() => sessionStorage) : undefined,
       partialize: (state) => ({
+        eventName: state.eventName,
         selectedMembershipUserId: state.selectedMembershipUserId,
         courtDiscountPerHour: state.courtDiscountPerHour,
         useMembership: state.useMembership,

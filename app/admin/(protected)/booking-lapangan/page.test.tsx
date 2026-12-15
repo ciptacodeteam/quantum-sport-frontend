@@ -113,6 +113,8 @@ it.each([
     render(<BookingLapangan />);
     fireEvent.keyDown(screen.getByRole('combobox', { name: 'Jenis booking' }), { key: 'Enter' });
     fireEvent.click(await screen.findByRole('option', { name: label }));
+    if (purpose === 'EVENT')
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Event gratis' }));
     expect(useBookingStore.getState().useMembership).toBe(false);
     expect(useBookingStore.getState().recurringBooking).toBeNull();
     expect(screen.getByRole('button', { name: 'Simpan Booking' })).toBeDisabled();
@@ -134,6 +136,21 @@ it.each([
   }
 );
 
+it('routes paid events to regular checkout with their event name', async () => {
+  useBookingStore.setState({ selectedCustomerId: 'customer' });
+  render(<BookingLapangan />);
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Jenis booking' }), { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('option', { name: 'Event' }));
+  fireEvent.change(screen.getByLabelText('Nama event'), { target: { value: 'Turnamen' } });
+  fireEvent.click(screen.getByRole('button', { name: /Court A/ }));
+  fireEvent.click(screen.getByRole('button', { name: '12:00' }));
+  fireEvent.click(screen.getByRole('button', { name: /Add to Booking/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tambah Layanan' }));
+  expect(useBookingStore.getState().eventName).toBe('Turnamen');
+  expect(fixtures.push).toHaveBeenCalledWith('/admin/booking-add-ons?courtSport=PADEL');
+  expect(fixtures.mutate).not.toHaveBeenCalled();
+});
+
 it('preserves the existing regular booking route', () => {
   useBookingStore.setState({ selectedCustomerId: 'customer' });
   render(<BookingLapangan />);
@@ -152,6 +169,7 @@ it.each([
   render(<BookingLapangan />);
   fireEvent.keyDown(screen.getByRole('combobox', { name: 'Jenis booking' }), { key: 'Enter' });
   fireEvent.click(await screen.findByRole('option', { name: label }));
+  if (purpose === 'EVENT') fireEvent.click(screen.getByRole('checkbox', { name: 'Event gratis' }));
   fireEvent.change(screen.getByLabelText(fieldLabel), { target: { value: 'Latihan atau event' } });
   fireEvent.click(screen.getByRole('button', { name: /Court A/ }));
   fireEvent.click(screen.getByRole('button', { name: '12:00' }));

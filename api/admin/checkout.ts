@@ -3,6 +3,8 @@ import type { RecurringBookingRule } from '@/lib/recurring-booking';
 import { adminApi } from '@/lib/adminApi';
 
 export type AdminCheckoutPayload = {
+  purpose?: 'EVENT';
+  activityName?: string;
   courtDiscountPerHour?: number;
   membershipUserId?: string;
   inHouseSelections?: InHouseChoice[];

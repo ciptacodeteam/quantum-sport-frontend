@@ -45,6 +45,7 @@ import { toast } from 'sonner';
 export default function BookingAddOns() {
   const router = useRouter();
   const {
+    eventName,
     selectedInHouse: storedInHouse = [],
     setSelectedInHouse,
     useMembership,
@@ -449,6 +450,7 @@ export default function BookingAddOns() {
     }, 0);
 
     const payload: AdminCheckoutPayload = {
+      ...(eventName ? { purpose: 'EVENT', activityName: eventName } : {}),
       expectedTotal: amountDue,
       courtDiscountPerHour: hourlyDiscountEnabled ? courtDiscountPerHour : 0,
       totalHours: Math.max(1, Math.round(totalHours * 100) / 100), // Round to 2 decimal places, minimum 1,

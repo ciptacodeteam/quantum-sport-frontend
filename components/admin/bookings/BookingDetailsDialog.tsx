@@ -61,12 +61,13 @@ export default function BookingDetailsDialog({
   const courtTotal = booking.details?.reduce((sum, detail) => sum + detail.price, 0) || 0;
   const otherCharges = booking.totalPrice - courtTotal;
   const fee = booking.processingFee || 0;
-  const paymentMethod = isInternalBooking(booking)
-    ? 'Tanpa pembayaran'
-    : booking.invoice?.payment?.method?.name ||
-      (booking.membershipUserId && booking.totalPrice === 0
-        ? 'Membership / Value Pack'
-        : 'Belum tersedia');
+  const paymentMethod =
+    isInternalBooking(booking) && !booking.invoice
+      ? 'Tanpa pembayaran'
+      : booking.invoice?.payment?.method?.name ||
+        (booking.membershipUserId && booking.totalPrice === 0
+          ? 'Membership / Value Pack'
+          : 'Belum tersedia');
   const statusLabel =
     status === BookingStatus.HOLD
       ? 'Menunggu'
@@ -268,9 +269,11 @@ export default function BookingDetailsDialog({
             <h3 className="text-sm font-medium">
               {bookingPurposeLabel(booking.purpose)} — {booking.activityName}
             </h3>
-            <p className="text-muted-foreground text-xs">
-              Tanpa pembayaran dan tidak masuk revenue.
-            </p>
+            {!booking.invoice && (
+              <p className="text-muted-foreground text-xs">
+                Tanpa pembayaran dan tidak masuk revenue.
+              </p>
+            )}
           </section>
         )}
         <BookingDescription
