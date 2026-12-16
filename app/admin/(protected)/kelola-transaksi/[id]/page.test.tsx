@@ -183,3 +183,22 @@ it('presents courts and services in one aligned table with the booking total bel
   );
   expect(section.querySelector('[data-slot="card"]')).toBeNull();
 });
+
+it('shows the item value separately from the unchanged invoice after membership correction', () => {
+  mocks.invoice.booking.adminNote =
+    '[MEMBERSHIP_CORRECTION] {"at":"2026-12-16T05:00:00.000Z","sessions":1}';
+  mocks.invoice.booking.courts[0].discountPrice = 0;
+  mocks.invoice.booking.coaches[0].price = 0;
+  mocks.invoice.booking.ballboys[0].price = 45000;
+  mocks.invoice.booking.totalPrice = 45000;
+  mocks.invoice.total = 45000;
+  render(<InvoiceDetailPage />);
+  expect(screen.getByText('Total harga tertera').closest('footer')).toHaveTextContent('295.000');
+  expect(screen.getByText('Total harga tertera').closest('footer')).toHaveTextContent(
+    'Invoice tidak berubah'
+  );
+  expect(screen.getByText('Total harga tertera').closest('footer')).toHaveTextContent(
+    'sebelum kemungkinan potongan coach'
+  );
+  expect(screen.getByText('Total pembayaran').parentElement).toHaveTextContent('45.000');
+});

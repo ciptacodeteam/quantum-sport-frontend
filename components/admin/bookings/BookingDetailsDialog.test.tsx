@@ -121,3 +121,15 @@ it('does not offer membership correction for a regular booking', () => {
   mount({ invoice: { status: 'PAID' } as any });
   expect(screen.queryByRole('button', { name: 'Koreksi booking' })).not.toBeInTheDocument();
 });
+
+it('explains the unchanged invoice after membership correction without a misleading negative service charge', () => {
+  mount({
+    adminNote: '[MEMBERSHIP_CORRECTION] {"at":"2026-12-16T05:00:00.000Z","sessions":1}',
+    details: [{ ...courtSlot(6), price: 250000 }],
+    totalPrice: 45000
+  });
+  expect(screen.getByText('Harga lapangan').parentElement).toHaveTextContent('250.000');
+  expect(screen.queryByText('Layanan & penyesuaian')).not.toBeInTheDocument();
+  expect(screen.getByText(/Harga lapangan tidak termasuk/)).toBeInTheDocument();
+  expect(screen.getByText('Total tagihan').parentElement).toHaveTextContent('45.000');
+});

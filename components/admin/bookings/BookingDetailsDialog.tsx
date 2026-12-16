@@ -2,6 +2,7 @@
 import BookingDescription from './BookingDescription';
 import MembershipToRegular from './MembershipToRegular';
 import { bookingPurposeLabel, isInternalBooking } from '@/lib/booking-purpose';
+import { parseBookingAdminNote } from '@/lib/booking-admin-note';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,9 @@ export default function BookingDetailsDialog({
     groups.get(key)!.details.push(detail);
   }
   const courtTotal = booking.details?.reduce((sum, detail) => sum + detail.price, 0) || 0;
+  const membershipCorrected = parseBookingAdminNote(booking.adminNote ?? '').history.some((entry) =>
+    entry.raw.startsWith('[MEMBERSHIP_CORRECTION] ')
+  );
   const otherCharges = booking.totalPrice - courtTotal;
   const fee = booking.processingFee || 0;
   const paymentMethod =
@@ -298,14 +302,22 @@ export default function BookingDetailsDialog({
 
         <dl className="space-y-2.5 border-t pt-4 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">Biaya lapangan</dt>
+            <dt className="text-muted-foreground">
+              {membershipCorrected ? 'Harga lapangan' : 'Biaya lapangan'}
+            </dt>
             <dd className="tabular-nums">{currency(courtTotal)}</dd>
           </div>
-          {otherCharges !== 0 && (
+          {!membershipCorrected && otherCharges !== 0 && (
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted-foreground">Layanan & penyesuaian</dt>
               <dd className="tabular-nums">{currency(otherCharges)}</dd>
             </div>
+          )}
+          {membershipCorrected && (
+            <p className="text-muted-foreground text-xs">
+              Invoice tidak berubah setelah koreksi membership. Harga lapangan tidak termasuk dalam
+              total tagihan ini.
+            </p>
           )}
           {fee > 0 && (
             <div className="flex items-center justify-between gap-3">

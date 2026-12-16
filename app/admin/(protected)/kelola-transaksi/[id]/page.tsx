@@ -170,6 +170,9 @@ export default function InvoiceDetailPage() {
     );
 
   const booking = invoice.booking;
+  const membershipCorrected = parseBookingAdminNote(booking?.adminNote ?? '').history.some(
+    (entry) => entry.raw.startsWith('[MEMBERSHIP_CORRECTION] ')
+  );
   const pack = invoice.membership?.membership ?? invoice.membership;
   const name = invoice.user?.name || 'Customer tidak tersedia';
   const courts: ScheduleRow[] = (booking?.courts ?? []).map((item: any, index: number) => {
@@ -375,11 +378,29 @@ export default function InvoiceDetailPage() {
             )}
             <footer className="bg-muted/20 flex flex-wrap items-center justify-between gap-4 border-t px-5 py-4">
               <div className="space-y-1">
-                <p className="text-sm font-medium">Total nilai booking</p>
-                <p className="text-muted-foreground text-xs">Di luar biaya proses</p>
+                <p className="text-sm font-medium">
+                  {membershipCorrected ? 'Total harga tertera' : 'Total nilai booking'}
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  {membershipCorrected
+                    ? 'Jumlah harga tertera sebelum kemungkinan potongan coach, di luar biaya proses. Invoice tidak berubah setelah koreksi membership.'
+                    : 'Di luar biaya proses'}
+                </p>
               </div>
               <p className="text-lg font-semibold tracking-tight tabular-nums">
-                {money(booking.totalPrice)}
+                {money(
+                  membershipCorrected
+                    ? [...courts, ...coaches, ...ballboys].reduce(
+                        (sum, row) => sum + Number(row.price),
+                        0
+                      ) +
+                        (booking.inventories ?? []).reduce(
+                          (sum: number, item: any) =>
+                            sum + Number(item.price ?? 0) * Number(item.quantity ?? 0),
+                          0
+                        )
+                    : booking.totalPrice
+                )}
               </p>
             </footer>
           </div>
