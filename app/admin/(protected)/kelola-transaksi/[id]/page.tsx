@@ -186,7 +186,15 @@ export default function InvoiceDetailPage() {
       normalPrice,
       valuePack,
       inHouse: !!item.inHouseCovered,
-      price: item.inHouseCovered ? 0 : valuePack ? 0 : discounted > 0 ? discounted : normalPrice
+      price: item.inHouseCovered
+        ? 0
+        : valuePack
+          ? 0
+          : membershipCorrected && item.correctedPrice != null
+            ? item.correctedPrice
+            : discounted > 0
+              ? discounted
+              : normalPrice
     };
   });
   const coaches: ScheduleRow[] = (booking?.coaches ?? []).map((item: any, index: number) => ({
@@ -383,7 +391,7 @@ export default function InvoiceDetailPage() {
                 </p>
                 <p className="text-muted-foreground text-xs">
                   {membershipCorrected
-                    ? 'Jumlah harga tertera sebelum kemungkinan potongan coach, di luar biaya proses. Invoice tidak berubah setelah koreksi membership.'
+                    ? 'Estimasi berdasarkan aturan tarif sesuai tanggal bermain, di luar biaya proses. Invoice tidak berubah setelah koreksi membership.'
                     : 'Di luar biaya proses'}
                 </p>
               </div>

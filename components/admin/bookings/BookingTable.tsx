@@ -7,6 +7,7 @@ import BookingRowActions from '@/components/admin/bookings/BookingRowActions';
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 import { useSearchParams } from 'next/navigation';
 import { isMembershipBooking } from '@/lib/booking-membership';
+import { parseBookingAdminNote } from '@/lib/booking-admin-note';
 import { bookingPurposeLabel, isInternalBooking } from '@/lib/booking-purpose';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -230,12 +231,58 @@ const BookingTable = ({ courtSport }: BookingTableProps) => {
         enableSorting: false,
         cell: (info) => {
           const total = info.getValue();
-          const processingFee = info.row.original.processingFee || 0;
+          const booking = info.row.original;
+          const processingFee = booking.processingFee || 0;
+          const corrected = parseBookingAdminNote(booking.adminNote ?? '').history.some((entry) =>
+            entry.raw.startsWith('[MEMBERSHIP_CORRECTION] ')
+          );
+          const format = (value: number) => `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+          const hasPriceDetails =
+            Array.isArray(booking.coaches) &&
+            Array.isArray(booking.ballboys) &&
+            Array.isArray(booking.inventories) &&
+            Array.isArray(booking.details);
+          const correctedValue =
+            corrected && hasPriceDetails
+              ? (booking.details ?? []).reduce((sum, detail) => {
+                  const covered = (booking.coaches ?? []).some(
+                    (coach: any) =>
+                      coach.courtSlotId === detail.slotId &&
+                      coach.inHouseUsage &&
+                      !coach.inHouseUsage.restoredAt
+                  );
+                  return (
+                    sum +
+                    (covered
+                      ? 0
+                      : (detail.correctedPrice ?? (detail.discountPrice || detail.price)))
+                  );
+                }, 0) +
+                (booking.coaches ?? []).reduce(
+                  (sum, coach: any) => sum + Number(coach.price ?? 0),
+                  0
+                ) +
+                (booking.ballboys ?? []).reduce(
+                  (sum, ballboy) => sum + Number(ballboy.price ?? 0),
+                  0
+                ) +
+                (booking.inventories ?? []).reduce(
+                  (sum, item: any) => sum + Number(item.price ?? 0) * Number(item.quantity ?? 0),
+                  0
+                )
+              : 0;
           return (
             <div className="flex flex-col">
               <span className="font-semibold tabular-nums">
-                Rp {new Intl.NumberFormat('id-ID').format(total + processingFee)}
+                {format(corrected && hasPriceDetails ? correctedValue : total + processingFee)}
               </span>
+              {corrected && (
+                <span className="text-muted-foreground text-xs">
+                  {hasPriceDetails
+                    ? `Estimasi harga sesuai aturan tarif · Tagihan ${format(total + processingFee)}`
+                    : 'Tagihan historis · Rincian harga belum tersedia'}
+                </span>
+              )}
               {processingFee > 0 && (
                 <span className="text-muted-foreground text-xs">
                   (termasuk fee: Rp {new Intl.NumberFormat('id-ID').format(processingFee)})

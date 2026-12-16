@@ -240,3 +240,27 @@ it('keeps the booking description out of the list table', () => {
     )
   ).toBe(false);
 });
+
+it('shows corrected item value alongside the historical bill', () => {
+  render(<BookingTable courtSport="TENNIS" />);
+  const column = mocks.table.columns.find((column: any) => column.accessorKey === 'totalPrice');
+  render(
+    column.cell({
+      getValue: () => 45000,
+      row: {
+        original: {
+          adminNote: '[MEMBERSHIP_CORRECTION] {"at":"2026-12-16T05:00:00.000Z","sessions":1}',
+          details: [{ price: 250000, discountPrice: 0, correctedPrice: 150000 }],
+          coaches: [{ price: 0 }],
+          ballboys: [{ price: 45000 }],
+          inventories: [],
+          processingFee: 0
+        }
+      }
+    })
+  );
+  expect(screen.getByText('Rp 195.000')).toBeInTheDocument();
+  expect(screen.getByText(/Tagihan Rp 45.000/)).toHaveTextContent(
+    'Estimasi harga sesuai aturan tarif'
+  );
+});

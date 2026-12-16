@@ -425,6 +425,10 @@ export default function IncomeTransactionTable({
                           {row.invoices.some((invoice) => invoice.membershipCorrection) && (
                             <div className="mt-2">
                               <Badge variant="lightWarning">Koreksi</Badge>
+                              <p className="text-muted-foreground mt-1 max-w-56 text-xs">
+                                Invoice dan revenue tidak berubah setelah koreksi membership.
+                                Pembayaran manual di luar invoice tidak termasuk.
+                              </p>
                             </div>
                           )}
                           <RescheduleStatus

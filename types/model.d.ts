@@ -467,6 +467,7 @@ export type Booking = {
 };
 
 export type BookingDetail = {
+  correctedPrice?: number | null;
   id: string;
   bookingId: string;
   slotId: string;
