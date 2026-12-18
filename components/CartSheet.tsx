@@ -18,7 +18,7 @@ import { IconShoppingCartFilled } from '@tabler/icons-react';
 import { ArrowUpRight, CalendarDays, ShoppingCart, Trash2, X } from 'lucide-react';
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 export default function CartSheet({ minimal = false }: { minimal?: boolean }) {
   const router = useRouter();
@@ -31,10 +31,13 @@ export default function CartSheet({ minimal = false }: { minimal?: boolean }) {
 
   const ballboyCart = useBallboyCartStore();
   const branchId = useBranchStore((state) => state.branch?.id);
+  useEffect(() => {
+    if (branchId) useBallboyCartStore.getState().linkMatchingCourts(branchId, bookingItems);
+  }, [branchId, bookingItems, ballboyCart.items, ballboyCart.courtItems]);
   const ballboys = branchId === ballboyCart.branchId ? ballboyCart.items : [];
   const courtBallboys =
     branchId === ballboyCart.courtBranchId &&
-    bookingItems.every((court) => court.sport === 'TENNIS')
+    bookingItems.every((court) => court.sport === 'TENNIS' || court.sport === 'PADEL')
       ? ballboyCart.courtItems.filter((item) =>
           bookingItems.some((court) => ballboyMatchesCourt(item, court))
         )
@@ -265,6 +268,12 @@ export default function CartSheet({ minimal = false }: { minimal?: boolean }) {
                     </li>
                   ))}
                 </ul>
+                {bookingItems.length > 0 && (
+                  <p className="text-xs text-black/50">
+                    Ballboy ini belum cocok dengan satu jadwal lapangan. Pilih jadwal yang sesuai
+                    atau checkout ballboy secara terpisah.
+                  </p>
+                )}
                 <Button
                   className="mt-3 w-full rounded-full"
                   onClick={() => {

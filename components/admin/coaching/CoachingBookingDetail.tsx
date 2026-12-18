@@ -5,6 +5,7 @@ import CoachClubSettlementToggle from './CoachClubSettlementToggle';
 import { ExternalLink } from 'lucide-react';
 import type { CoachingBooking } from '@/api/admin/coaching';
 import { formatScheduleSlotTime } from '@/lib/admin-schedule-time';
+import { formatBookingDate } from '@/lib/booking-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -83,7 +84,7 @@ export default function CoachingBookingDetail({
               <div>
                 <dt>Status pemesanan</dt>
                 <dd>
-                  <Badge variant={booking.status === 'CONFIRMED' ? 'lightSuccess' : 'secondary'}>
+                  <Badge variant={booking.status === 'CONFIRMED' ? 'lightSuccess' : booking.status === 'HOLD' ? 'lightWarning' : 'secondary'}>
                     {booking.status === 'CONFIRMED'
                       ? 'Dikonfirmasi'
                       : booking.status === 'HOLD'
@@ -93,6 +94,11 @@ export default function CoachingBookingDetail({
                 </dd>
               </div>
             </dl>
+            {booking.status === 'HOLD' && booking.holdExpiresAt && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+                Batas pembayaran: {formatBookingDate(booking.holdExpiresAt, 'DD MMM YYYY, HH:mm')} WIB
+              </div>
+            )}
             {kind === 'COACH' && (
               <section className="space-y-2 rounded-xl border p-4" aria-label="Pelunasan ke club">
                 <h3 className="font-semibold">Pelunasan ke club</h3>
@@ -109,6 +115,12 @@ export default function CoachingBookingDetail({
                 <>
                   <p className="text-sm font-medium break-all">{booking.invoice.number}</p>
                   <dl className="space-y-2 text-sm">
+                    {kind === 'BALLBOY' && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">Metode pembayaran</dt>
+                        <dd>{booking.invoice.payment?.method?.name || 'Belum tersedia'}</dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">Status pembayaran</dt>
                       <dd>

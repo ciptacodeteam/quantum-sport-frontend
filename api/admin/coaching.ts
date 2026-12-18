@@ -63,6 +63,7 @@ export type CoachingBooking = {
   id: string;
   bookingId: string;
   createdAt?: string;
+  holdExpiresAt?: string | null;
   cashier?: { id: string; name: string } | null;
   name: string;
   coachingGroupId?: string | null;
@@ -74,7 +75,14 @@ export type CoachingBooking = {
   endAt: string;
   price: number;
   status: string;
-  invoice: { id: string; number: string; status: string; total: number; dueDate: string } | null;
+  invoice: {
+    id: string;
+    number: string;
+    status: string;
+    total: number;
+    dueDate: string;
+    payment?: { method: { name: string } | null } | null;
+  } | null;
 };
 export type CoachReplacementAvailability = {
   current: {

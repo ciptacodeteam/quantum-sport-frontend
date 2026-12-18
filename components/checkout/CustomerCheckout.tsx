@@ -103,6 +103,10 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
   const ballboyCart = useBallboyCartStore();
   const branchId = useBranchStore((state) => state.branch?.id);
   const bookingItems = useMemo(() => (ballboyOnly ? [] : courtItems), [ballboyOnly, courtItems]);
+  useEffect(() => {
+    if (!ballboyOnly && branchId)
+      useBallboyCartStore.getState().linkMatchingCourts(branchId, bookingItems);
+  }, [ballboyOnly, branchId, bookingItems, ballboyCart.items, ballboyCart.courtItems]);
   const supportsBallboy =
     !ballboyOnly &&
     bookingItems.length > 0 &&
@@ -996,6 +1000,13 @@ export default function CustomerCheckout({ ballboyOnly = false }: { ballboyOnly?
             )}
             {supportsBallboy && branchId && (
               <section aria-label="Add-ons lapangan" className="space-y-3">
+                {branchId === ballboyCart.branchId && ballboyCart.items.length > 0 && (
+                  <p role="alert" className="text-xs text-amber-800">
+                    Ada ballboy di keranjang yang belum cocok dengan satu jadwal lapangan. Ballboy
+                    tersebut tidak termasuk dalam checkout ini; sesuaikan jadwal atau checkout
+                    ballboy secara terpisah.
+                  </p>
+                )}
                 <button
                   type="button"
                   className="flex min-h-16 w-full items-center justify-center gap-3 rounded-xl border-2 border-dotted border-[#ad422b]/60 bg-transparent px-5 py-4 text-sm font-medium text-[#ad422b] transition-colors hover:bg-[#ad422b]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad422b] disabled:opacity-50"

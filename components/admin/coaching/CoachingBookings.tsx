@@ -90,13 +90,20 @@ export default function CoachingBookings({ kind }: { kind: 'COACH' | 'BALLBOY' }
       id: 'status',
       header: 'Status Pemesanan',
       cell: ({ row }) => (
-        <Badge variant={row.original.status === 'CONFIRMED' ? 'lightSuccess' : 'secondary'}>
-          {row.original.status === 'CONFIRMED'
-            ? 'Dikonfirmasi'
-            : row.original.status === 'HOLD'
-              ? 'Menunggu pembayaran'
-              : 'Dibatalkan'}
-        </Badge>
+        <div className="space-y-1.5">
+          <Badge variant={row.original.status === 'CONFIRMED' ? 'lightSuccess' : row.original.status === 'HOLD' ? 'lightWarning' : 'secondary'}>
+            {row.original.status === 'CONFIRMED'
+              ? 'Dikonfirmasi'
+              : row.original.status === 'HOLD'
+                ? 'Menunggu pembayaran'
+                : 'Dibatalkan'}
+          </Badge>
+          {row.original.status === 'HOLD' && row.original.holdExpiresAt && (
+            <p className="text-muted-foreground text-xs">
+              Batas {formatBookingDate(row.original.holdExpiresAt, 'DD MMM, HH:mm')} WIB
+            </p>
+          )}
+        </div>
       )
     }),
     ...(kind === 'COACH'

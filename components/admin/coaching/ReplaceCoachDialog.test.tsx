@@ -74,6 +74,18 @@ beforeEach(() => {
   ]);
 });
 afterEach(cleanup);
+it('shows a ballboy payment hold and its deadline in the list and details', async () => {
+  mocks.bookings.mockResolvedValue([{
+    id: 'item', bookingId: 'booking', name: 'Ballboy A', customer: 'Budi',
+    court: 'Tennis 1', startAt: '2026-11-02 13:00:00', endAt: '2026-11-02 14:00:00',
+    price: 45000, status: 'HOLD', holdExpiresAt: '2026-11-01T06:30:00.000Z', invoice: null
+  }]);
+  mount({}, true, 'BALLBOY');
+  expect(await screen.findByText('Menunggu pembayaran')).toBeInTheDocument();
+  expect(screen.getByText(/Batas 01 Nov, 13:30 WIB/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Lihat detail Ballboy A' }));
+  expect(within(screen.getByRole('dialog')).getByText(/Batas pembayaran: 01 Nov 2026, 13:30 WIB/)).toBeInTheDocument();
+});
 it('loads options on demand, confirms the selected coach, and refreshes schedule and invoice data', async () => {
   const client = mount();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
