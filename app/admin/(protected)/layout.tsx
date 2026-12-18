@@ -1,6 +1,7 @@
 'use client';
 
 import AppDashboardHeader from '@/components/ui/app-dashboard-header';
+import ActivityPageTracker from '@/components/ActivityPageTracker';
 import { AppSidebar } from '@/components/ui/app-sidebar';
 import RequiredPasswordChange from '@/components/admin/forms/RequiredPasswordChange';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -89,6 +90,7 @@ const AdminDashboardLayout = ({ children }: PropsWithChildren) => {
 
   return (
     <SidebarProvider className="admin-panel">
+      <ActivityPageTracker admin />
       <AppSidebar />
       <SidebarInset>
         <AppDashboardHeader />

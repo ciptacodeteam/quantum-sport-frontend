@@ -30,6 +30,7 @@ import {
   IconUser,
   IconUsers
 } from '@tabler/icons-react';
+import { IconHistory } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -42,6 +43,7 @@ const data: { navMain: AppSidebarItem[]; navSecondary: AppSidebarItem[] } = {
       icon: IconCategory,
       items: []
     },
+    { title: 'Log Aktivitas', url: '/admin/log-aktivitas', icon: IconHistory, items: [] },
     {
       title: 'Analytics',
       icon: IconChartBar,
@@ -301,7 +303,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     if (isAdminViewer) {
       return data.navMain.filter(
-        (item) => !['Dashboard', 'Kelola Karyawan', 'Marketing', 'Master Data'].includes(item.title)
+        (item) =>
+          !['Dashboard', 'Log Aktivitas', 'Kelola Karyawan', 'Marketing', 'Master Data'].includes(
+            item.title
+          )
       );
     }
 

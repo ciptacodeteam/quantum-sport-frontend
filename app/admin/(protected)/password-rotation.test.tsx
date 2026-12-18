@@ -52,3 +52,4 @@ it('renders dashboard content for an account without a pending password change',
   );
   expect(screen.getByText('Private dashboard')).toBeInTheDocument();
 });
+vi.mock('@/components/ActivityPageTracker', () => ({ default: () => null }));

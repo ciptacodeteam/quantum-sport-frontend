@@ -172,6 +172,7 @@ export type Partnership = {
 };
 
 export type Court = {
+  isPublic: boolean;
   bookingWindowMonths?: number | null;
   adminBookingWindowMonths?: number | null;
   rollingPricing?: {

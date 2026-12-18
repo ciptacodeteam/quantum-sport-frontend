@@ -104,6 +104,16 @@ const CourtTable = () => {
           </Badge>
         )
       }),
+      ...(me?.role === 'SUPER_ADMIN'
+        ? [
+            colHelper.accessor('isPublic', {
+              header: 'Visibilitas',
+              cell: (info) => (
+                <Badge variant="outline">{info.getValue() ? 'Publik' : 'Hanya Super Admin'}</Badge>
+              )
+            })
+          ]
+        : []),
       colHelper.accessor('createdAt', {
         header: 'Dibuat pada',
         cell: ({ getValue }) => (

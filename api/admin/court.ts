@@ -49,6 +49,11 @@ export async function updateCourtApi(payload: UpdateMutationPayload) {
   return data;
 }
 
+export async function updateCourtVisibilityApi(id: string, isPublic: boolean) {
+  const { data } = await adminApi.patch(`/courts/${id}/visibility`, { isPublic });
+  return data;
+}
+
 export async function deleteCourtApi(id: string) {
   const { data } = await adminApi.delete(`/courts/${id}`);
   return data;

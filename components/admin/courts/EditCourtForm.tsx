@@ -2,6 +2,8 @@
 import { useAdminCourtSports } from '@/hooks/useAdminCourtSports';
 
 import { mapApiErrorsToForm } from '@/lib/api-error';
+import { updateCourtVisibilityApi } from '@/api/admin/court';
+import { useIsSuperAdmin } from '@/hooks/useRoleAccess';
 
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel, FieldSet } from '@/components/ui/field';
@@ -64,6 +66,16 @@ const EditCourtForm = ({ courtId }: Props) => {
   );
 
   const queryClient = useQueryClient();
+  const isSuperAdmin = useIsSuperAdmin();
+  const visibility = useMutation({
+    mutationFn: (isPublic: boolean) => updateCourtVisibilityApi(courtId, isPublic),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'courts'] });
+      await queryClient.invalidateQueries({ queryKey: ['courts'] });
+      toast.success('Visibilitas lapangan diperbarui.');
+    },
+    onError: () => toast.error('Visibilitas lapangan belum dapat diperbarui.')
+  });
 
   const { mutate, isPending } = useMutation(
     adminUpdateCourtMutationOptions({
@@ -244,6 +256,30 @@ const EditCourtForm = ({ courtId }: Props) => {
               />
               <FieldError>{form.formState.errors.isActive?.message}</FieldError>
             </Field>
+            {isSuperAdmin && (
+              <Field className="bg-muted/30 rounded-lg border p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <label htmlFor="court-public" className="text-sm font-medium">
+                      {data.isPublic ? 'Publik' : 'Hanya Super Admin'}
+                    </label>
+                    <p className="text-muted-foreground text-xs">
+                      {data.isPublic
+                        ? 'Pelanggan dan staf yang berwenang dapat melihat serta memesan lapangan.'
+                        : 'Hanya Super Admin dapat melihat dan memesan lapangan ini.'}{' '}
+                      Perubahan berlaku langsung.
+                    </p>
+                  </div>
+                  <Switch
+                    id="court-public"
+                    aria-label="Publikasikan lapangan"
+                    checked={data.isPublic}
+                    disabled={visibility.isPending}
+                    onCheckedChange={(value) => visibility.mutate(value)}
+                  />
+                </div>
+              </Field>
+            )}
           </FieldGroup>
         </div>
       </FieldSet>
