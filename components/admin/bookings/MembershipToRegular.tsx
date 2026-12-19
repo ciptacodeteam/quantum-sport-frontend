@@ -8,6 +8,10 @@ import { useIsSuperAdmin } from '@/hooks/useRoleAccess';
 import { adminApi } from '@/lib/adminApi';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import DatePickerInput from '@/components/ui/date-picker-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import dayjs from 'dayjs';
 import {
   Dialog,
   DialogContent,
@@ -82,6 +86,8 @@ export default function MembershipToRegular({
 
 function CorrectionPayment({ bookingId }: { bookingId: string }) {
   const [open, setOpen] = useState(false);
+  const [date, setDate] = useState<Date | null | undefined>();
+  const [method, setMethod] = useState('');
   const client = useQueryClient();
   const url = `/bookings/${bookingId}/correction-payment`;
   const receipt = useQuery({
@@ -99,8 +105,8 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
     mutationFn: (data: FormData) =>
       adminApi.post(url, {
         amount: Number(data.get('amount')),
-        paidAt: new Date(String(data.get('paidAt')) + '+07:00').toISOString(),
-        paymentMethodId: data.get('method')
+        paidAt: new Date(`${dayjs(date).format('YYYY-MM-DD')}T${data.get('time')}:00+07:00`).toISOString(),
+        paymentMethodId: method
       }),
     onSuccess: async () => {
       setOpen(false);
@@ -148,13 +154,12 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
             className="space-y-4"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!save.isPending) save.mutate(new FormData(event.currentTarget));
+              if (!save.isPending && date && method) save.mutate(new FormData(event.currentTarget));
             }}
           >
             <label className="block">
               Nominal lapangan (Rp)
-              <input
-                className="block w-full rounded-md border p-2"
+              <Input
                 name="amount"
                 type="number"
                 min="1"
@@ -162,26 +167,27 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
                 required
               />
             </label>
+            <div className="space-y-1">
+              <label htmlFor="correction-date">Tanggal diterima (WIB)</label>
+              <DatePickerInput id="correction-date" value={date} onValueChange={setDate} minDate={new Date(2000, 0, 1)} />
+            </div>
             <label className="block">
-              Tanggal dan jam diterima (WIB)
-              <input
-                className="block w-full rounded-md border p-2"
-                name="paidAt"
-                type="datetime-local"
-                required
-              />
+              Jam diterima (WIB)
+              <Input name="time" placeholder="JJ:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" required />
             </label>
-            <label className="block">
-              Metode pembayaran
-              <select className="block w-full rounded-md border p-2" name="method" required>
-                <option value="">Pilih metode</option>
+            <div className="space-y-1">
+              <label htmlFor="correction-method">Metode pembayaran</label>
+              <Select value={method} onValueChange={setMethod}>
+                <SelectTrigger id="correction-method" className="w-full"><SelectValue placeholder="Pilih metode" /></SelectTrigger>
+                <SelectContent>
                 {offline.map((m) => (
-                  <option key={m.id} value={m.id}>
+                  <SelectItem key={m.id} value={m.id}>
                     {m.name}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
-            </label>
+                </SelectContent>
+              </Select>
+            </div>
             {methods.isError && (
               <Button type="button" onClick={() => methods.refetch()}>
                 Muat ulang metode
@@ -197,7 +203,7 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
               >
                 Batal
               </Button>
-              <Button type="submit" disabled={!offline.length || save.isPending}>
+              <Button type="submit" disabled={!offline.length || !date || !method || save.isPending}>
                 Simpan pembayaran
               </Button>
             </DialogFooter>

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/useRoleAccess', () => ({ useIsSuperAdmin: () => mocks.allowed }));
 vi.mock('@/lib/adminApi', () => ({ adminApi: { post: mocks.post, get: mocks.get } }));
+vi.mock('@/components/ui/date-picker-input', () => ({ default: ({ onValueChange }: any) => <button type="button" onClick={() => onValueChange(new Date(2026, 11, 3))}>Pilih tanggal uji</button> }));
 import MembershipToRegular from './MembershipToRegular';
 afterEach(() => {
   cleanup();
@@ -39,6 +40,7 @@ it('requires confirmation and explains that the invoice stays unchanged', async 
 });
 
 it('submits only the amount entered and converts WIB to UTC after correction', async () => {
+  Element.prototype.scrollIntoView = vi.fn();
   mocks.allowed = true;
   mocks.get.mockImplementation(async (url: string) =>
     url.includes('payment-methods')
@@ -51,12 +53,11 @@ it('submits only the amount entered and converts WIB to UTC after correction', a
     </QueryClientProvider>
   );
   fireEvent.click(await screen.findByText('Catat pembayaran lapangan'));
-  await screen.findByText('Tunai');
+  fireEvent.click(await screen.findByText('Pilih tanggal uji'));
+  fireEvent.click(screen.getByRole('combobox', { name: /Metode pembayaran/ }));
+  fireEvent.click(await screen.findByRole('option', { name: 'Tunai' }));
   fireEvent.change(screen.getByLabelText(/Nominal lapangan/), { target: { value: '150000' } });
-  fireEvent.change(screen.getByLabelText(/Tanggal dan jam/), {
-    target: { value: '2026-12-03T11:00' }
-  });
-  fireEvent.change(screen.getByLabelText(/Metode pembayaran/), { target: { value: 'cash' } });
+  fireEvent.change(screen.getByLabelText(/Jam diterima/), { target: { value: '11:00' } });
   fireEvent.click(screen.getByText('Simpan pembayaran'));
   await waitFor(() =>
     expect(mocks.post).toHaveBeenCalledWith('/bookings/b/correction-payment', {
