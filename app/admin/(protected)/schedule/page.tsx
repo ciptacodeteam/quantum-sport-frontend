@@ -286,7 +286,7 @@ export default function SchedulePage() {
     isLoading: isCourtsLoading,
     isError: isCourtsError,
     refetch: refetchCourts
-  } = useQuery(adminCourtsQueryOptions({ courtSport }));
+  } = useQuery(adminCourtsQueryOptions({ courtSport, view: 'schedule' }));
   const courts = useMemo(
     () =>
       (courtsData || [])
