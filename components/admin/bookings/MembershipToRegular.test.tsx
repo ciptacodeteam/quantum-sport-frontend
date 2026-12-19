@@ -57,7 +57,12 @@ it('submits only the amount entered and converts WIB to UTC after correction', a
   fireEvent.click(screen.getByRole('combobox', { name: /Metode pembayaran/ }));
   fireEvent.click(await screen.findByRole('option', { name: 'Tunai' }));
   fireEvent.change(screen.getByLabelText(/Nominal lapangan/), { target: { value: '150000' } });
-  fireEvent.change(screen.getByLabelText(/Jam diterima/), { target: { value: '11:00' } });
+  const time = screen.getByLabelText(/Jam diterima/) as HTMLInputElement;
+  fireEvent.change(time, { target: { value: '1100' } });
+  expect(time.value).toBe('11:00');
+  fireEvent.change(time, { target: { value: '2560' } });
+  expect(time.checkValidity()).toBe(false);
+  fireEvent.change(time, { target: { value: '1100' } });
   fireEvent.click(screen.getByText('Simpan pembayaran'));
   await waitFor(() =>
     expect(mocks.post).toHaveBeenCalledWith('/bookings/b/correction-payment', {

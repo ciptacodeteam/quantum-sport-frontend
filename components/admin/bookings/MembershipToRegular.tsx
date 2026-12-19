@@ -88,6 +88,7 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState<Date | null | undefined>();
   const [method, setMethod] = useState('');
+  const [time, setTime] = useState('');
   const client = useQueryClient();
   const url = `/bookings/${bookingId}/correction-payment`;
   const receipt = useQuery({
@@ -173,7 +174,19 @@ function CorrectionPayment({ bookingId }: { bookingId: string }) {
             </div>
             <label className="block">
               Jam diterima (WIB)
-              <Input name="time" placeholder="JJ:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" required />
+              <Input
+                name="time"
+                inputMode="numeric"
+                placeholder="JJ:MM, contoh 13:59"
+                value={time}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/\D/g, '').slice(0, 4);
+                  setTime(digits.length > 2 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits);
+                }}
+                pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+                title="Masukkan jam yang valid, misalnya 13:59"
+                required
+              />
             </label>
             <div className="space-y-1">
               <label htmlFor="correction-method">Metode pembayaran</label>
