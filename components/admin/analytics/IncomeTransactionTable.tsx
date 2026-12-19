@@ -43,6 +43,7 @@ export type IncomeTransaction = {
   revenueBreakdown?: { court: number; coach: number; ballboy: number; other: number };
   excludedAmount?: number;
   membershipCorrection?: boolean;
+  correctionPayment?: boolean;
   reschedule?: {
     at: string;
     bookingId: string;
@@ -422,12 +423,15 @@ export default function IncomeTransactionTable({
                             invoices={row.invoices}
                             details={row.invoices.length === 1}
                           />
-                          {row.invoices.some((invoice) => invoice.membershipCorrection) && (
+                          {row.invoices.some(
+                            (invoice) => invoice.membershipCorrection || invoice.correctionPayment
+                          ) && (
                             <div className="mt-2">
                               <Badge variant="lightWarning">Koreksi</Badge>
                               <p className="text-muted-foreground mt-1 max-w-56 text-xs">
-                                Invoice dan revenue tidak berubah setelah koreksi membership.
-                                Pembayaran manual di luar invoice tidak termasuk.
+                                {row.invoices.some((invoice) => invoice.correctionPayment)
+                                  ? 'Pembayaran lapangan tercatat di invoice terpisah.'
+                                  : 'Pembayaran lapangan dilaporkan terpisah sesuai tanggal penerimaan. Buka invoice awal untuk memeriksa pencatatan.'}
                               </p>
                             </div>
                           )}
@@ -528,9 +532,14 @@ export default function IncomeTransactionTable({
                                         </p>
                                       </div>
                                     </div>
-                                    {invoice.membershipCorrection && (
+                                    {(invoice.membershipCorrection ||
+                                      invoice.correctionPayment) && (
                                       <div className="mt-2">
-                                        <Badge variant="lightWarning">Koreksi</Badge>
+                                        <Badge variant="lightWarning">
+                                          {invoice.correctionPayment
+                                            ? 'Pembayaran lapangan'
+                                            : 'Koreksi'}
+                                        </Badge>
                                       </div>
                                     )}
                                     <CancellationStatus invoices={[invoice]} />

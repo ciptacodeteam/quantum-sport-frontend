@@ -323,8 +323,9 @@ export default function InvoiceDetailPage() {
             {booking.id && (
               <MembershipToRegular
                 bookingId={booking.id}
+                corrected={membershipCorrected}
                 eligible={
-                  !!booking.membershipUserId &&
+                  (!!booking.membershipUserId || membershipCorrected) &&
                   booking.status === 'CONFIRMED' &&
                   invoice.status === 'PAID'
                 }

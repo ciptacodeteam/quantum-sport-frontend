@@ -173,10 +173,10 @@ export default function BookingDetailsDialog({
           )}
         </dl>
 
-        {booking.membershipUserId &&
+        {(booking.membershipUserId || membershipCorrected) &&
           status === BookingStatus.CONFIRMED &&
           booking.invoice?.status === 'PAID' && (
-            <MembershipToRegular bookingId={booking.id} eligible />
+            <MembershipToRegular bookingId={booking.id} corrected={membershipCorrected} eligible />
           )}
 
         {status === BookingStatus.HOLD && booking.holdExpiresAt && (

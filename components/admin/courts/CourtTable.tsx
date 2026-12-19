@@ -109,7 +109,7 @@ const CourtTable = () => {
             colHelper.accessor('isPublic', {
               header: 'Visibilitas',
               cell: (info) => (
-                <Badge variant="outline">{info.getValue() ? 'Publik' : 'Hanya Super Admin'}</Badge>
+                <Badge variant="outline">{info.getValue() ? 'Publik' : 'Super Admin dan Kasir'}</Badge>
               )
             })
           ]

@@ -261,12 +261,12 @@ const EditCourtForm = ({ courtId }: Props) => {
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <label htmlFor="court-public" className="text-sm font-medium">
-                      {data.isPublic ? 'Publik' : 'Hanya Super Admin'}
+                      {data.isPublic ? 'Publik' : 'Super Admin dan Kasir'}
                     </label>
                     <p className="text-muted-foreground text-xs">
                       {data.isPublic
                         ? 'Pelanggan dan staf yang berwenang dapat melihat serta memesan lapangan.'
-                        : 'Hanya Super Admin dapat melihat dan memesan lapangan ini.'}{' '}
+                        : 'Hanya Super Admin dan kasir cabang ini yang dapat melihat dan memesan lapangan ini.'}{' '}
                       Perubahan berlaku langsung.
                     </p>
                   </div>
