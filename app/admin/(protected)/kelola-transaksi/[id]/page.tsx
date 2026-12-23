@@ -165,7 +165,7 @@ export default function InvoiceDetailPage() {
         <CardContent className="flex gap-3">
           <Button onClick={() => void refetch()}>Coba lagi</Button>
           <Button asChild variant="outline">
-            <Link href="/admin/kelola-transaksi">Kembali ke transaksi</Link>
+            <Link href="/admin/kelola-pemesanan/lapangan">Kembali ke pemesanan</Link>
           </Button>
         </CardContent>
       </Card>
@@ -215,30 +215,39 @@ export default function InvoiceDetailPage() {
   }));
 
   return (
-    <div className="invoice-print min-w-0 space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Invoice Quantum Sport</h1>
-          <p className="text-muted-foreground text-sm break-all">{invoice.number}</p>
+    <div className="invoice-print bg-card mx-auto max-w-5xl min-w-0 space-y-7 rounded-2xl border p-5 shadow-sm sm:p-8">
+      <header className="flex flex-wrap items-start justify-between gap-5 border-b pb-6">
+        <div className="min-w-0 space-y-2">
+          <p className="text-primary text-xs font-bold tracking-[0.18em] uppercase">
+            Quantum Sport
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Invoice</h1>
+          <p className="text-muted-foreground font-mono text-sm break-all">{invoice.number}</p>
         </div>
         <div className="flex gap-2 print:hidden">
           {canDownload && (
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Button size="sm" onClick={() => window.print()}>
               <Download className="size-4" />
               Simpan sebagai PDF
             </Button>
           )}
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/kelola-transaksi">
+            <Link
+              href={
+                invoice.type === 'MEMBERSHIP'
+                  ? '/admin/kelola-pemesanan/membership'
+                  : '/admin/kelola-pemesanan/lapangan'
+              }
+            >
               <ArrowLeft className="size-4" />
-              Kembali ke transaksi
+              Kembali ke pemesanan
             </Link>
           </Button>
         </div>
       </header>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="min-w-0 gap-5 py-6">
+        <Card className="bg-muted/30 min-w-0 gap-5 border-0 py-6 shadow-none">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 px-5 sm:px-6">
             <div className="space-y-2">
               <CardTitle className="text-base">Ringkasan pembayaran</CardTitle>
@@ -249,14 +258,15 @@ export default function InvoiceDetailPage() {
             </Badge>
           </CardHeader>
           <CardContent className="space-y-6 px-5 sm:px-6">
-            <div className="bg-muted/40 rounded-lg p-4">
+            <div className="bg-background rounded-lg border p-4">
               <p className="text-muted-foreground text-xs">Total pembayaran</p>
               <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
                 {money(invoice.total)}
               </p>
             </div>
-            <dl className="grid gap-4 sm:grid-cols-3">
+            <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {[
+                ['Metode pembayaran', invoice.payment?.method?.name || 'Belum tersedia'],
                 ['Diterbitkan', timestamp(invoice.issuedAt)],
                 ['Jatuh tempo', timestamp(invoice.dueDate)],
                 [
@@ -292,9 +302,9 @@ export default function InvoiceDetailPage() {
             </dl>
           </CardContent>
         </Card>
-        <Card className="min-w-0 gap-5 py-6">
+        <Card className="bg-muted/30 min-w-0 gap-5 border-0 py-6 shadow-none">
           <CardHeader className="px-5 sm:px-6">
-            <CardTitle className="text-base">Customer</CardTitle>
+            <CardTitle className="text-base">Ditagihkan kepada</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 px-5 sm:px-6">
             <div className="flex items-center gap-3">

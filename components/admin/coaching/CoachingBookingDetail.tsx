@@ -1,13 +1,11 @@
 'use client';
-import Link from 'next/link';
+import InvoiceLink from '@/components/admin/invoices/InvoiceLink';
 import ServiceRescheduleSection from './ServiceRescheduleSection';
 import CoachClubSettlementToggle from './CoachClubSettlementToggle';
-import { ExternalLink } from 'lucide-react';
 import type { CoachingBooking } from '@/api/admin/coaching';
 import { formatScheduleSlotTime } from '@/lib/admin-schedule-time';
 import { formatBookingDate } from '@/lib/booking-display';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -84,7 +82,15 @@ export default function CoachingBookingDetail({
               <div>
                 <dt>Status pemesanan</dt>
                 <dd>
-                  <Badge variant={booking.status === 'CONFIRMED' ? 'lightSuccess' : booking.status === 'HOLD' ? 'lightWarning' : 'secondary'}>
+                  <Badge
+                    variant={
+                      booking.status === 'CONFIRMED'
+                        ? 'lightSuccess'
+                        : booking.status === 'HOLD'
+                          ? 'lightWarning'
+                          : 'secondary'
+                    }
+                  >
                     {booking.status === 'CONFIRMED'
                       ? 'Dikonfirmasi'
                       : booking.status === 'HOLD'
@@ -96,7 +102,8 @@ export default function CoachingBookingDetail({
             </dl>
             {booking.status === 'HOLD' && booking.holdExpiresAt && (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
-                Batas pembayaran: {formatBookingDate(booking.holdExpiresAt, 'DD MMM YYYY, HH:mm')} WIB
+                Batas pembayaran: {formatBookingDate(booking.holdExpiresAt, 'DD MMM YYYY, HH:mm')}{' '}
+                WIB
               </div>
             )}
             {kind === 'COACH' && (
@@ -136,15 +143,7 @@ export default function CoachingBookingDetail({
                       <dd className="font-semibold">{currency(booking.invoice.total)}</dd>
                     </div>
                   </dl>
-                  <Button asChild variant="outline" className="w-full">
-                    <Link
-                      href={`/admin/kelola-transaksi/${booking.invoice.id}`}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      Buka detail invoice <ExternalLink aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <InvoiceLink id={booking.invoice.id} />
                 </>
               ) : (
                 <p className="text-muted-foreground text-sm">

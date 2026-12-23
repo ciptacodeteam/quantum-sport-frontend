@@ -35,6 +35,17 @@ function mount(booking: Partial<Booking>) {
     </Dialog>
   );
 }
+it('links to the invoice from the booking detail when one exists', () => {
+  mount({ invoice: { id: 'inv-1', number: 'INV-1', status: 'PAID' } as any });
+  expect(screen.getByRole('link', { name: 'Lihat & unduh invoice' })).toHaveAttribute(
+    'href',
+    '/admin/kelola-transaksi/inv-1'
+  );
+});
+it('does not offer an invoice for bookings without one', () => {
+  mount({});
+  expect(screen.queryByRole('link', { name: 'Lihat & unduh invoice' })).toBeNull();
+});
 it.each(['Cash', 'QRIS', 'Transfer', 'EDC'])(
   'shows the actual %s payment method in the booking detail',
   (name) => {

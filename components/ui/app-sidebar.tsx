@@ -126,12 +126,6 @@ const data: { navMain: AppSidebarItem[]; navSecondary: AppSidebarItem[] } = {
       ]
     },
     {
-      title: 'Invoice',
-      url: '/admin/kelola-transaksi',
-      icon: IconShoppingCart,
-      items: []
-    },
-    {
       title: 'Kustomer',
       icon: IconUsers,
       items: [
@@ -283,12 +277,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               url: '/admin/kelola-pemesanan/ballboy'
             }
           ]
-        },
-        {
-          title: 'Invoice',
-          url: '/admin/kelola-transaksi',
-          icon: IconShoppingCart,
-          items: []
         },
         {
           title: 'Kustomer',

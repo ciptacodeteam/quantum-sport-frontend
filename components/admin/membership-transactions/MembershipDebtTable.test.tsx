@@ -126,6 +126,15 @@ it('opens the correct overdue package from an icon-only detail action', () => {
   expect(detail.getByText('INV-DEBT')).toBeInTheDocument();
 });
 
+it('offers the invoice in the Value Pack detail for a cashier', () => {
+  mocks.role = 'CASHIER';
+  render(<MembershipTransactionTable debtsOnly />, { wrapper: DialogProvider });
+  fireEvent.click(screen.getByRole('button', { name: 'Lihat detail Value Pack' }));
+  expect(screen.getByRole('link', { name: 'Lihat & unduh invoice' })).toHaveAttribute(
+    'href', '/admin/kelola-transaksi/invoice'
+  );
+});
+
 it('only offers the detail action in the debt report even when the invoice is pending', () => {
   mocks.row.invoice.status = 'PENDING';
   render(<MembershipTransactionTable debtsOnly />, { wrapper: DialogProvider });

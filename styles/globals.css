@@ -509,6 +509,9 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
     width: 100%;
     color: black;
     background: white;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
   }
   .invoice-print .print\:hidden {
     display: none !important;
@@ -518,6 +521,11 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
   }
   .invoice-print table {
     min-width: 0;
+  }
+  .invoice-print table th,
+  .invoice-print table td {
+    padding: 0.5rem;
+    white-space: normal;
   }
   .invoice-print tr,
   .invoice-print [data-slot='card'] {

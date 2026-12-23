@@ -64,6 +64,12 @@ it('opens the print dialog to save the invoice as PDF', () => {
   print.mockRestore();
 });
 
+it('shows the payment method on the invoice', () => {
+  mocks.invoice.payment = { method: { name: 'BCA EDC QRIS' } };
+  render(<InvoiceDetailPage />);
+  expect(screen.getByText('Metode pembayaran').parentElement).toHaveTextContent('BCA EDC QRIS');
+});
+
 it('shows the booking description with line breaks in transaction details', () => {
   mocks.invoice.booking.adminNote = 'Latihan bersama tim\nPeserta 4 orang';
   render(<InvoiceDetailPage />);

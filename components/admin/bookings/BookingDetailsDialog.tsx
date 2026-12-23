@@ -1,5 +1,6 @@
 'use client';
 import BookingDescription from './BookingDescription';
+import InvoiceLink from '@/components/admin/invoices/InvoiceLink';
 import MembershipToRegular from './MembershipToRegular';
 import { bookingPurposeLabel, isInternalBooking } from '@/lib/booking-purpose';
 import { parseBookingAdminNote } from '@/lib/booking-admin-note';
@@ -334,11 +335,14 @@ export default function BookingDetailsDialog({
             {currency(booking.totalPrice + fee)}
           </p>
         </div>
-        <DialogClose asChild>
-          <Button variant="outline" className="rounded-lg px-5 shadow-none">
-            Tutup
-          </Button>
-        </DialogClose>
+        <div className="flex flex-wrap justify-end gap-2">
+          <InvoiceLink id={booking.invoice?.id} />
+          <DialogClose asChild>
+            <Button variant="outline" className="rounded-lg px-5 shadow-none">
+              Tutup
+            </Button>
+          </DialogClose>
+        </div>
       </footer>
     </DialogContent>
   );

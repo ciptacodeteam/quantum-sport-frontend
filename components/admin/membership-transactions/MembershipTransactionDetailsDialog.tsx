@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import InvoiceLink from '@/components/admin/invoices/InvoiceLink';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/clipboard-copy';
@@ -223,11 +224,14 @@ export default function MembershipTransactionDetailsDialog({
             </>
           )}
         </div>
-        <DialogClose asChild>
-          <Button variant="outline" className="rounded-lg px-5 shadow-none">
-            Tutup
-          </Button>
-        </DialogClose>
+        <div className="flex flex-wrap justify-end gap-2">
+          <InvoiceLink id={invoice?.id} />
+          <DialogClose asChild>
+            <Button variant="outline" className="rounded-lg px-5 shadow-none">
+              Tutup
+            </Button>
+          </DialogClose>
+        </div>
       </footer>
     </DialogContent>
   );
