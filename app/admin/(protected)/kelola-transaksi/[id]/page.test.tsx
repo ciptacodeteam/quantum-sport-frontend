@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   refetch: vi.fn()
 }));
 vi.mock('@/components/admin/bookings/MembershipToRegular', () => ({ default: () => null }));
+vi.mock('@/hooks/useRoleAccess', () => ({ useHasRole: () => true }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'invoice-1' }) }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({
@@ -54,6 +55,14 @@ beforeEach(() => {
   };
 });
 afterEach(cleanup);
+
+it('opens the print dialog to save the invoice as PDF', () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+  render(<InvoiceDetailPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan sebagai PDF' }));
+  expect(print).toHaveBeenCalledOnce();
+  print.mockRestore();
+});
 
 it('shows the booking description with line breaks in transaction details', () => {
   mocks.invoice.booking.adminNote = 'Latihan bersama tim\nPeserta 4 orang';

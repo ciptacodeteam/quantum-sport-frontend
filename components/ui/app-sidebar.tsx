@@ -125,16 +125,12 @@ const data: { navMain: AppSidebarItem[]; navSecondary: AppSidebarItem[] } = {
         { title: 'Tunggakan Value Pack', url: '/admin/kelola-pemesanan/tunggakan-value-pack' }
       ]
     },
-    // {
-    //   title: 'Penjualan',
-    //   icon: IconShoppingCart,
-    //   items: [
-    //     {
-    //       title: 'Kelola Transaksi',
-    //       url: '/admin/kelola-transaksi'
-    //     }
-    //   ]
-    // },
+    {
+      title: 'Invoice',
+      url: '/admin/kelola-transaksi',
+      icon: IconShoppingCart,
+      items: []
+    },
     {
       title: 'Kustomer',
       icon: IconUsers,
@@ -287,6 +283,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               url: '/admin/kelola-pemesanan/ballboy'
             }
           ]
+        },
+        {
+          title: 'Invoice',
+          url: '/admin/kelola-transaksi',
+          icon: IconShoppingCart,
+          items: []
         },
         {
           title: 'Kustomer',

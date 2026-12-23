@@ -15,7 +15,7 @@ import { IconEye } from '@tabler/icons-react';
 type InvoiceListItem = {
   id: string;
   number: string;
-  type: 'BOOKING' | 'CLASS_BOOKING' | 'MEMBERSHIP' | 'INHOUSE_PACKAGE';
+  type: 'BOOKING' | 'CLASS_BOOKING' | 'MEMBERSHIP' | 'INHOUSE_PACKAGE' | 'UNKNOWN';
   user: { id: string; name: string; email: string; phone?: string | null };
   subtotal: number;
   processingFee: number;
@@ -42,8 +42,9 @@ const statusVariant: Record<
 const typeLabel: Record<InvoiceListItem['type'], string> = {
   BOOKING: 'Booking',
   CLASS_BOOKING: 'Kelas',
-  MEMBERSHIP: 'Membership',
-  INHOUSE_PACKAGE: 'Paket Coach In-house'
+  MEMBERSHIP: 'Value Pack',
+  INHOUSE_PACKAGE: 'Paket Coach In-house',
+  UNKNOWN: 'Lainnya'
 };
 
 const InvoiceTable = () => {
@@ -92,18 +93,23 @@ const InvoiceTable = () => {
     []
   );
 
-  const { data, isPending } = useQuery(adminInvoicesQueryOptions());
+  const { data, isPending, isError, refetch } = useQuery(adminInvoicesQueryOptions());
+
+  if (isError) {
+    return (
+      <div role="alert">
+        Daftar invoice belum dapat dimuat.{' '}
+        <Button variant="outline" onClick={() => void refetch()}>
+          Coba lagi
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <DataTable
       loading={isPending}
-      data={
-        []
-        // (data || []).map((item) => ({
-        //   ...item,
-        //   issuedAt: item.issuedAt?.toISOString()
-        // })) as InvoiceListItem[]
-      }
+      data={data || []}
       columns={columns}
       enableRowSelection={false}
       addButton={null}

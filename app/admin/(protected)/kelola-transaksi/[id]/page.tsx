@@ -4,7 +4,8 @@ import Link from 'next/link';
 import MembershipToRegular from '@/components/admin/bookings/MembershipToRegular';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Mail, Phone, UserRound } from 'lucide-react';
+import { ArrowLeft, Download, Mail, Phone, UserRound } from 'lucide-react';
+import { useHasRole } from '@/hooks/useRoleAccess';
 import dayjs from '@/lib/dayjs';
 import { adminInvoiceQueryOptions } from '@/queries/admin/invoice';
 import { getCourtNameForSlot } from '@/lib/ballboy-utils';
@@ -143,6 +144,7 @@ function ScheduleTable({ rows }: { rows: ScheduleRow[] }) {
 
 export default function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const canDownload = useHasRole(['CASHIER']);
   const { data: invoice, isPending, isError, refetch } = useQuery(adminInvoiceQueryOptions(id));
 
   if (isPending)
@@ -213,18 +215,26 @@ export default function InvoiceDetailPage() {
   }));
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="invoice-print min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Detail transaksi</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Invoice Quantum Sport</h1>
           <p className="text-muted-foreground text-sm break-all">{invoice.number}</p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/admin/kelola-transaksi">
-            <ArrowLeft className="size-4" />
-            Kembali ke transaksi
-          </Link>
-        </Button>
+        <div className="flex gap-2 print:hidden">
+          {canDownload && (
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Download className="size-4" />
+              Simpan sebagai PDF
+            </Button>
+          )}
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/kelola-transaksi">
+              <ArrowLeft className="size-4" />
+              Kembali ke transaksi
+            </Link>
+          </Button>
+        </div>
       </header>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -321,15 +331,17 @@ export default function InvoiceDetailPage() {
               </p>
             </div>
             {booking.id && (
-              <MembershipToRegular
-                bookingId={booking.id}
-                corrected={membershipCorrected}
-                eligible={
-                  (!!booking.membershipUserId || membershipCorrected) &&
-                  booking.status === 'CONFIRMED' &&
-                  invoice.status === 'PAID'
-                }
-              />
+              <div className="print:hidden">
+                <MembershipToRegular
+                  bookingId={booking.id}
+                  corrected={membershipCorrected}
+                  eligible={
+                    (!!booking.membershipUserId || membershipCorrected) &&
+                    booking.status === 'CONFIRMED' &&
+                    invoice.status === 'PAID'
+                  }
+                />
+              </div>
             )}
             <Badge variant={booking.status === 'CONFIRMED' ? 'lightSuccess' : 'outline'}>
               {bookingLabels[booking.status] ?? booking.status}

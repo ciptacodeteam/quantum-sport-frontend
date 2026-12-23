@@ -9,18 +9,11 @@ export const adminInvoicesQueryOptions = (queryParams?: SearchParamsData) =>
     queryFn: () => getInvoicesApi(queryParams),
     select: (res) =>
       res.data as any as Array<
-        Pick<
-          Invoice,
-          | 'id'
-          | 'number'
-          | 'subtotal'
-          | 'processingFee'
-          | 'total'
-          | 'issuedAt'
-          | 'paidAt'
-          | 'cancelledAt'
-        > & {
-          type: 'BOOKING' | 'CLASS_BOOKING' | 'MEMBERSHIP';
+        Pick<Invoice, 'id' | 'number' | 'subtotal' | 'processingFee' | 'total'> & {
+          issuedAt: string;
+          paidAt?: string | null;
+          cancelledAt?: string | null;
+          type: 'BOOKING' | 'CLASS_BOOKING' | 'MEMBERSHIP' | 'INHOUSE_PACKAGE' | 'UNKNOWN';
           status: 'PENDING' | 'PAID' | 'FAILED' | 'EXPIRED' | 'CANCELLED';
           paymentStatus?: 'PENDING' | 'PAID' | 'FAILED' | 'EXPIRED' | 'CANCELLED';
           user: { id: string; name: string; email: string; phone?: string | null };
