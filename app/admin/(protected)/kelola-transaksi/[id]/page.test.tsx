@@ -64,6 +64,11 @@ it('opens the print dialog to save the invoice as PDF', () => {
   print.mockRestore();
 });
 
+it('shows the Black Padel logo on the invoice', () => {
+  render(<InvoiceDetailPage />);
+  expect(screen.getByRole('img', { name: 'Black Padel' })).toBeInTheDocument();
+});
+
 it('shows the payment method on the invoice', () => {
   mocks.invoice.payment = { method: { name: 'BCA EDC QRIS' } };
   render(<InvoiceDetailPage />);

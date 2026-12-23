@@ -496,6 +496,9 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
   vertical-align: middle;
 }
 @media print {
+  @page {
+    margin: 0;
+  }
   body:has(.invoice-print) :not(.invoice-print):not(.invoice-print *):not(:has(.invoice-print)) {
     display: none !important;
   }
@@ -517,7 +520,7 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
     background: white;
     border: 0;
     box-shadow: none;
-    padding: 0;
+    padding: 12mm;
   }
   .invoice-print .print\:hidden {
     display: none !important;

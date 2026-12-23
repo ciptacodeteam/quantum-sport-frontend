@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
+import logo from '@/assets/img/logoblack.webp';
 import MembershipToRegular from '@/components/admin/bookings/MembershipToRegular';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -221,25 +223,28 @@ export default function InvoiceDetailPage() {
           <h1 className="text-3xl font-semibold tracking-tight">Invoice</h1>
           <p className="text-muted-foreground font-mono text-sm break-all">{invoice.number}</p>
         </div>
-        <div className="flex gap-2 print:hidden">
-          {canDownload && (
-            <Button size="sm" onClick={() => window.print()}>
-              <Download className="size-4" />
-              Simpan sebagai PDF
+        <div className="flex flex-col items-end gap-4">
+          <Image src={logo} alt="Black Padel" width={176} height={53} className="h-auto w-36 sm:w-44" priority />
+          <div className="flex flex-wrap justify-end gap-2 print:hidden">
+            {canDownload && (
+              <Button size="sm" onClick={() => window.print()}>
+                <Download className="size-4" />
+                Simpan sebagai PDF
+              </Button>
+            )}
+            <Button asChild variant="outline" size="sm">
+              <Link
+                href={
+                  invoice.type === 'MEMBERSHIP'
+                    ? '/admin/kelola-pemesanan/membership'
+                    : '/admin/kelola-pemesanan/lapangan'
+                }
+              >
+                <ArrowLeft className="size-4" />
+                Kembali ke pemesanan
+              </Link>
             </Button>
-          )}
-          <Button asChild variant="outline" size="sm">
-            <Link
-              href={
-                invoice.type === 'MEMBERSHIP'
-                  ? '/admin/kelola-pemesanan/membership'
-                  : '/admin/kelola-pemesanan/lapangan'
-              }
-            >
-              <ArrowLeft className="size-4" />
-              Kembali ke pemesanan
-            </Link>
-          </Button>
+          </div>
         </div>
       </header>
 
