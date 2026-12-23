@@ -4,7 +4,7 @@ import Link from 'next/link';
 import MembershipToRegular from '@/components/admin/bookings/MembershipToRegular';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Download, Mail, Phone, UserRound } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import { useHasRole } from '@/hooks/useRoleAccess';
 import dayjs from '@/lib/dayjs';
 import { adminInvoiceQueryOptions } from '@/queries/admin/invoice';
@@ -70,14 +70,14 @@ function ScheduleTable({ rows }: { rows: ScheduleRow[] }) {
           <col className="w-40" />
           <col className="w-40" />
         </colgroup>
-        <thead className="bg-muted/40 border-b">
+        <thead className="invoice-table-head bg-primary text-primary-foreground border-b">
           <tr>
             {['Jenis', 'Lapangan / layanan', 'Tanggal main', 'Jam (WIB)', 'Harga'].map(
               (label, index) => (
                 <th
                   key={label}
                   scope="col"
-                  className={`text-muted-foreground px-5 py-3 text-xs font-medium ${index === 4 ? 'text-right' : 'text-left'}`}
+                  className={`px-5 py-3 text-xs font-semibold tracking-wide uppercase ${index === 4 ? 'text-right' : 'text-left'}`}
                 >
                   {label}
                 </th>
@@ -90,7 +90,7 @@ function ScheduleTable({ rows }: { rows: ScheduleRow[] }) {
             const date = formatScheduleSlotTime(row.slot?.startAt, 'DD MMM YYYY');
             const endDate = formatScheduleSlotTime(row.slot?.endAt, 'DD MMM YYYY');
             return (
-              <tr key={`${row.kind}-${row.key}-${index}`} className="align-middle">
+              <tr key={`${row.kind}-${row.key}-${index}`} className="even:bg-muted/35 align-middle">
                 <td className="px-5 py-4">
                   <Badge variant="outline" className="text-muted-foreground font-normal">
                     {row.kind}
@@ -215,12 +215,9 @@ export default function InvoiceDetailPage() {
   }));
 
   return (
-    <div className="invoice-print bg-card mx-auto max-w-5xl min-w-0 space-y-7 rounded-2xl border p-5 shadow-sm sm:p-8">
+    <div className="invoice-print bg-card w-full min-w-0 space-y-7 rounded-2xl border p-5 shadow-sm sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-5 border-b pb-6">
         <div className="min-w-0 space-y-2">
-          <p className="text-primary text-xs font-bold tracking-[0.18em] uppercase">
-            Quantum Sport
-          </p>
           <h1 className="text-3xl font-semibold tracking-tight">Invoice</h1>
           <p className="text-muted-foreground font-mono text-sm break-all">{invoice.number}</p>
         </div>
@@ -246,87 +243,48 @@ export default function InvoiceDetailPage() {
         </div>
       </header>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <Card className="bg-muted/30 min-w-0 gap-5 border-0 py-6 shadow-none">
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 px-5 sm:px-6">
-            <div className="space-y-2">
-              <CardTitle className="text-base">Ringkasan pembayaran</CardTitle>
-              <CardDescription>{typeLabels[invoice.type] ?? invoice.type}</CardDescription>
+      <div className="grid gap-6 border-b pb-7 md:grid-cols-2 md:gap-10">
+        <section aria-label="Ditagihkan kepada" className="space-y-3">
+          <h2 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            Ditagihkan kepada
+          </h2>
+          <p className="text-lg font-semibold break-words">{name}</p>
+          {invoice.user?.phone && (
+            <p className="text-muted-foreground text-sm break-all">{invoice.user.phone}</p>
+          )}
+          {invoice.user?.email && (
+            <p className="text-muted-foreground text-sm break-all">{invoice.user.email}</p>
+          )}
+        </section>
+        <section
+          aria-label="Informasi invoice"
+          className="bg-muted/40 border-primary grid grid-cols-2 gap-5 border-l-4 p-5 sm:grid-cols-3"
+        >
+          {[
+            ['Jenis transaksi', typeLabels[invoice.type] ?? invoice.type],
+            ['Diterbitkan', timestamp(invoice.issuedAt)],
+            ['Jatuh tempo', timestamp(invoice.dueDate)],
+            [
+              'Dibayar',
+              invoice.paidAt
+                ? timestamp(invoice.paidAt)
+                : invoice.status === 'PAID'
+                  ? '—'
+                  : 'Belum dibayar'
+            ]
+          ].map(([label, value]) => (
+            <div key={label} className="space-y-1">
+              <p className="text-muted-foreground text-xs">{label}</p>
+              <p className="text-sm font-medium tabular-nums">{value}</p>
             </div>
+          ))}
+          <div className="space-y-1">
+            <p className="text-muted-foreground text-xs">Status pembayaran</p>
             <Badge variant={invoice.status === 'PAID' ? 'lightSuccess' : 'outline'}>
               {paymentLabels[invoice.status] ?? invoice.status}
             </Badge>
-          </CardHeader>
-          <CardContent className="space-y-6 px-5 sm:px-6">
-            <div className="bg-background rounded-lg border p-4">
-              <p className="text-muted-foreground text-xs">Total pembayaran</p>
-              <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
-                {money(invoice.total)}
-              </p>
-            </div>
-            <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {[
-                ['Metode pembayaran', invoice.payment?.method?.name || 'Belum tersedia'],
-                ['Diterbitkan', timestamp(invoice.issuedAt)],
-                ['Jatuh tempo', timestamp(invoice.dueDate)],
-                [
-                  'Dibayar',
-                  invoice.paidAt
-                    ? timestamp(invoice.paidAt)
-                    : invoice.status === 'PAID'
-                      ? '—'
-                      : 'Belum dibayar'
-                ]
-              ].map(([label, value]) => (
-                <div key={label} className="space-y-1.5">
-                  <dt className="text-muted-foreground text-xs">{label}</dt>
-                  <dd className="text-sm font-medium tabular-nums">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <dl className="space-y-3 border-t pt-4 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">
-                  {invoice.promoDiscountAmount > 0 ? 'Subtotal setelah promo' : 'Subtotal'}
-                </dt>
-                <dd className="font-medium tabular-nums">{money(invoice.subtotal)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Biaya proses</dt>
-                <dd className="font-medium tabular-nums">{money(invoice.processingFee)}</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-t pt-3 font-semibold">
-                <dt>Total</dt>
-                <dd className="tabular-nums">{money(invoice.total)}</dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
-        <Card className="bg-muted/30 min-w-0 gap-5 border-0 py-6 shadow-none">
-          <CardHeader className="px-5 sm:px-6">
-            <CardTitle className="text-base">Ditagihkan kepada</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 px-5 sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-full">
-                <UserRound className="size-5" />
-              </span>
-              <p className="font-medium break-words">{name}</p>
-            </div>
-            {invoice.user?.phone && (
-              <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Phone className="size-4 shrink-0" />
-                <span className="break-all">{invoice.user.phone}</span>
-              </p>
-            )}
-            {invoice.user?.email && (
-              <p className="text-muted-foreground flex items-start gap-2 text-sm">
-                <Mail className="mt-0.5 size-4 shrink-0" />
-                <span className="break-all">{invoice.user.email}</span>
-              </p>
-            )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </div>
 
       {booking && (
@@ -504,6 +462,33 @@ export default function InvoiceDetailPage() {
           </CardContent>
         </Card>
       )}
+      <section
+        aria-label="Ringkasan pembayaran"
+        className="grid gap-6 border-t pt-7 md:grid-cols-2 md:gap-10"
+      >
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold">Metode pembayaran</h2>
+          <p className="text-muted-foreground text-sm">
+            {invoice.payment?.method?.name || 'Belum tersedia'}
+          </p>
+        </div>
+        <dl className="space-y-3 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">
+              {invoice.promoDiscountAmount > 0 ? 'Subtotal setelah promo' : 'Subtotal'}
+            </dt>
+            <dd className="font-medium tabular-nums">{money(invoice.subtotal)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Biaya proses</dt>
+            <dd className="font-medium tabular-nums">{money(invoice.processingFee)}</dd>
+          </div>
+          <div className="invoice-total bg-primary text-primary-foreground flex items-center justify-between gap-4 px-4 py-4 font-semibold">
+            <dt>Total pembayaran</dt>
+            <dd className="text-xl tabular-nums">{money(invoice.total)}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   );
 }

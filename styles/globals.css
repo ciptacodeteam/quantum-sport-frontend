@@ -496,16 +496,22 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
   vertical-align: middle;
 }
 @media print {
-  body:has(.invoice-print) * {
-    visibility: hidden;
+  body:has(.invoice-print) :not(.invoice-print):not(.invoice-print *):not(:has(.invoice-print)) {
+    display: none !important;
   }
-  body:has(.invoice-print) .invoice-print,
-  body:has(.invoice-print) .invoice-print * {
-    visibility: visible;
+  body:has(.invoice-print),
+  body:has(.invoice-print) :has(.invoice-print) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   body:has(.invoice-print) .invoice-print {
-    position: absolute;
-    inset: 0;
     width: 100%;
     color: black;
     background: white;
@@ -516,19 +522,29 @@ body:has([data-slot='mobile-bottom-navigation']) .mobile-header-back {
   .invoice-print .print\:hidden {
     display: none !important;
   }
-  .invoice-print .overflow-x-auto {
+  .invoice-print .overflow-x-auto,
+  .invoice-print .overflow-hidden {
     overflow: visible;
   }
   .invoice-print table {
     min-width: 0;
+  }
+  .invoice-print .invoice-table-head,
+  .invoice-print .invoice-total {
+    background: #a83b29 !important;
+    color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .invoice-print thead {
+    display: table-header-group;
   }
   .invoice-print table th,
   .invoice-print table td {
     padding: 0.5rem;
     white-space: normal;
   }
-  .invoice-print tr,
-  .invoice-print [data-slot='card'] {
+  .invoice-print tr {
     break-inside: avoid;
   }
 }
