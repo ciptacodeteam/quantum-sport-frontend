@@ -18,6 +18,7 @@ import { ManagedDialog, useDialog } from '@/components/ui/dialog-context';
 import MultiSelectInput from '@/components/ui/multi-select-input';
 import { daysOfWeek, hoursInDay } from '@/lib/constants';
 import { formatSlotTimeRange } from '@/lib/time-utils';
+import { parseScheduleDatetime } from '@/lib/admin-schedule-time';
 import { summarizeCourtCostSchedule } from '@/lib/court-cost-summary';
 import { adminCourtCostingQueryOptionsById, adminCourtQueryOptions } from '@/queries/admin/court';
 import {
@@ -231,6 +232,7 @@ const BulkEditSlotsModal = ({
   } = useQuery(adminCourtQueryOptions(courtId));
   const rollingMonths = court?.bookingWindowMonths;
   const followsRolling = Boolean(rollingMonths && followRollingWindow);
+  const allDates = isDisabling && !followsRolling;
   const today = dayjs().tz('Asia/Jakarta');
   const rollingEnd = today
     .startOf('day')
@@ -247,7 +249,7 @@ const BulkEditSlotsModal = ({
     const to = followsRolling
       ? from.add(rollingMonths ?? 1, 'month').endOf('day')
       : dayjs(toDate).endOf('day');
-    const selectedDays = new Set(days);
+    const selectedDaySet = new Set(allDates ? daysOfWeek.map((day) => day.value) : days);
 
     return schedules.reduce((count, schedule) => {
       const scheduleDate = dayjs(dayjs.utc(schedule.date).format('YYYY-MM-DD'));
@@ -255,18 +257,19 @@ const BulkEditSlotsModal = ({
       if (
         scheduleDate.isBefore(from) ||
         scheduleDate.isAfter(to) ||
-        !selectedDays.has(dayNumber(scheduleDate))
+        !selectedDaySet.has(dayNumber(scheduleDate))
       ) {
         return count;
       }
 
       const slotCount = (schedule.slots || []).filter((slot) => {
-        const hour = dayjs(slot.startAt).hour();
+        const start =
+          isDisabling || followsRolling ? parseScheduleDatetime(slot.startAt) : dayjs(slot.startAt);
+        const hour = start.hour();
         return (
           hour >= startHour &&
           hour < endHour &&
-          (!followsRolling ||
-            dayjs(slot.startAt).isAfter(dayjs(now.format('YYYY-MM-DDTHH:mm:ss')))) &&
+          (!followsRolling || start.isAfter(now)) &&
           (!isDisabling || (slot.isAvailable && !slot.scheduleClosed))
         );
       }).length;
@@ -282,7 +285,8 @@ const BulkEditSlotsModal = ({
     toDate,
     isDisabling,
     followsRolling,
-    rollingMonths
+    rollingMonths,
+    allDates
   ]);
 
   const onBulkSuccess = () => {
@@ -313,7 +317,7 @@ const BulkEditSlotsModal = ({
     isDiscountInvalid ||
     isHourRangeInvalid ||
     isDateRangeInvalid ||
-    days.length === 0 ||
+    (!allDates && days.length === 0) ||
     (!followsRolling && affectedSlotCount === 0);
 
   return (
@@ -340,7 +344,7 @@ const BulkEditSlotsModal = ({
             toDate: followsRolling
               ? rollingEnd.format('YYYY-MM-DD')
               : dayjs(toDate).format('YYYY-MM-DD'),
-            days,
+            days: allDates ? daysOfWeek.map((day) => day.value) : days,
             startHour,
             endHour
           };
@@ -411,27 +415,29 @@ const BulkEditSlotsModal = ({
           </div>
         )}
 
-        <Field>
-          <FieldLabel>Hari</FieldLabel>
-          <MultiSelectInput
-            options={daysOfWeek.map((day) => ({
-              label: day.label,
-              value: day.value.toString()
-            }))}
-            value={daysOfWeek
-              .filter((day) => days.includes(day.value))
-              .map((day) => ({
+        {!allDates && (
+          <Field>
+            <FieldLabel>Hari</FieldLabel>
+            <MultiSelectInput
+              options={daysOfWeek.map((day) => ({
                 label: day.label,
                 value: day.value.toString()
               }))}
-            onChange={(selectedOptions) =>
-              setDays(selectedOptions.map((option) => parseInt(option.value)))
-            }
-            placeholder="Pilih hari"
-            emptyIndicator="Tidak ada hari tersedia"
-          />
-          {days.length === 0 && <FieldError>Pilih minimal satu hari.</FieldError>}
-        </Field>
+              value={daysOfWeek
+                .filter((day) => days.includes(day.value))
+                .map((day) => ({
+                  label: day.label,
+                  value: day.value.toString()
+                }))}
+              onChange={(selectedOptions) =>
+                setDays(selectedOptions.map((option) => parseInt(option.value)))
+              }
+              placeholder="Pilih hari"
+              emptyIndicator="Tidak ada hari tersedia"
+            />
+            {days.length === 0 && <FieldError>Pilih minimal satu hari.</FieldError>}
+          </Field>
+        )}
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field>
